@@ -1,0 +1,7 @@
+# Normalize maintained text while preserving retained upstream source bytes.
+* text=auto eol=lf
+Splines/npc/src/** -text
+lisa_pspline/instrument_noise/_vendor/** -text
+*.png binary
+*.jpg binary
+*.pdf binary

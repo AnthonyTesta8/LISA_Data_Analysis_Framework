@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lisa-pspline"
+version = "0.2.0"
+description = "LISA instrument-noise simulation, blocked spectra and local P-spline PSD estimation"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2.0",
+    "scipy>=1.16.1",
+    "h5py>=3.12",
+    "matplotlib>=3.9",
+    "packaging>=23",
+]
+
+[project.optional-dependencies]
+dev = ["build>=1.2", "wheel>=0.43"]
+notebooks = [
+    "ipykernel>=6.29",
+    "nbformat>=5.10",
+    "nbclient>=0.10",
+    "jupyterlab>=4.0",
+]
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["lisa_pspline*", "Splines.npc.src.npc*"]
+exclude = ["*.tests*", "*.__pycache__*", "*.templates*", "*.metadata*", "*.dist-info*"]
+namespaces = true
+
+[tool.setuptools.package-data]
+"lisa_pspline.instrument_noise._vendor" = ["sources.json", "metadata/*/METADATA"]
+"*" = ["*.txt", "templates/*.txt", "LICENSE", "py.typed"]

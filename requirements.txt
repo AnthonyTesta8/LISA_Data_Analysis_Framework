@@ -1,0 +1,8 @@
+# Runtime dependencies for the static equal-arm workflow and local npc sampler.
+# Run from Project/: python -m pip install -r requirements.txt
+# Editable package plus notebook tools: python -m pip install -e ".[notebooks]"
+numpy>=2.0
+scipy>=1.16.1
+h5py>=3.12
+matplotlib>=3.9
+packaging>=23

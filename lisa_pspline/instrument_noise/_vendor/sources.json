@@ -1,0 +1,72 @@
+[
+  {
+    "package": "lisaconstants",
+    "version": "2.0.2",
+    "source_release": "lisaconstants-2.0.2",
+    "python_files_sha256": {
+      "headers.py": "105b09e565750c53317aa80271d8e0688bc05a43cbce1039f11d9cc8ab6b5eba",
+      "indexing.py": "d4f6af8239943738218df54180f2b5528ef2e9fccf19baec69948df7c8f1efca",
+      "_constants.py": "22ea062278d83ff55a6e85fd51c1031b64c8fa897dcbb24c9afdeeab5f780b36",
+      "_error.py": "9718dedf5d934f4d8670e51a4574a8c6e90cf5d3df304ac697cdb43dbe72733c",
+      "__init__.py": "8b5191f1cb42e541a7e8f29bd7aae3341c5c029e8f17e49f9dc0a9f718365205",
+      "__main__.py": "269dc0e8c2f63dd71826a0c68aee66d09d87e6c9817a2ce4391d1d1baefc9171",
+      "compat\\astropy.py": "a413c32e29fbffb0259a924809939bc347623135cd7cd8416419b78cf95206c1",
+      "compat\\__init__.py": "62ed4f9841ea8b83d654a4cdb08418fa704ac1b45db9100687412207db57d833"
+    },
+    "license_files": [
+      "LICENSE"
+    ]
+  },
+  {
+    "package": "lisaorbits",
+    "version": "3.0.0",
+    "source_release": "lisaorbits-3.0.0",
+    "python_files_sha256": {
+      "file.py": "8552e1459d150020b12622a26f748c9278ef520e55f3b88a9f1ee56deacfa0ee",
+      "oem.py": "14454b55e2ba1e36ee89794298099d3c92ce41dca3cfc257762b3f9eb7287262",
+      "orbits.py": "a3065986bb73e6f0ada09c3411344276709d880a53a9d74fb1fb2caa6dcc0308",
+      "utils.py": "ddc643be52c5d21e5be0025175200347e977168a4910ee23bd679f36fa317303",
+      "__init__.py": "1895181135d37554ba4367087a4e214ec8651359324d9a0eaac98cf5c067ea46"
+    },
+    "license_files": [
+      "LICENSE"
+    ]
+  },
+  {
+    "package": "lisainstrument",
+    "version": "1.7.1",
+    "source_release": "lisainstrument-1.7.1",
+    "python_files_sha256": {
+      "containers.py": "cabffd68abfcd8039686808c63c22ed21b40789d8c45b2ca6a95c431058546e5",
+      "dsp.py": "3d726e1c197102928d149b48afdb7aa85478a63eceae2c2fbba7834e2420c07c",
+      "hexagon.py": "9d6b1e69e9c4cc045c330abbb50b1378e006c9d47cbf8e6b48be700147a66859",
+      "instrument.py": "90b48c2e41e36d80b96dc4e657c7888556ee63271c0455b9af5b1b2bba39f4b3",
+      "noises.py": "a4642dce65828539beedb87e61aa71f64a8f4491f015950c631b3c53c857214c",
+      "__init__.py": "9f8bf78da184a68406a5e35e1b2c69869cfd5232304858d9f01dbe8fb5fbe163",
+      "pyplnoise\\pyplnoise.py": "352cfbc486821ff8e89dda9b5d1702e56f09975869c3cc3fea611047527259f1",
+      "pyplnoise\\__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "license_files": [
+      "LICENSE"
+    ]
+  },
+  {
+    "package": "pytdi",
+    "version": "2.2.1",
+    "source_release": "pytdi-2.2.1",
+    "python_files_sha256": {
+      "core.py": "5c99514f9b208dead7f6bb063fb3b1f91ad252a761fb7069a9f7802d6f0c8ce8",
+      "dsp.py": "d571ffa1a129dce6993fd1e1f3338929a6773aa8f885c222f2a1032d605facb1",
+      "interface.py": "9dbb8c55e02521b350786cec4f601194a4716e81ed7eb4992d63685f6acb5919",
+      "intervar.py": "ac75ac4fbaf979a271ecf395e8dfd902614e382242da6ef6394b34feedfe405c",
+      "michelson.py": "d64d035baf939bd518e579bbd4779d7c48cdca32aa07f3e931e39c80c5e81a14",
+      "naming.py": "8408fd832957419c8ae69a9aa24b6d0309df2d31c1a6975c22e3ce951e5b8fec",
+      "ortho.py": "a0c9976a32a2b546fbf87af2e587d9e93315a1ae8e40881ca540ebca9c00d858",
+      "sagnac.py": "0cc5edf7e9656c27e9c731af10286287962134d9f2ba74e5b1b9f3dba148524c",
+      "__init__.py": "92fe86c20e345b9a7837553754d4793a3d9f5e2b443d75b4fea8345fa909deae"
+    },
+    "license_files": [
+      "LICENSE"
+    ]
+  }
+]

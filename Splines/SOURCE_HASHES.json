@@ -1,0 +1,15 @@
+{
+  "npc/utils.py": "59f5c392e703f50f67ec35a34e71a5ebea70f47e863b51e2b5bec2cdc605df9f",
+  "npc/_version.py": "1467896348bcfb6b26e8229300b55a51a63d4ed48be348fd2efd7cfa774451a6",
+  "npc/logSplines/knot_allocation.py": "82919f864e07f75d970c56fe9a8dff62735317246b86a4a429d5c5b814190d00",
+  "npc/logSplines/logspline_data.py": "005279e62e0aa77cc28bbfef71fe88d07a3cc3ca07bbcb4ebc5b7efeae012fb3",
+  "npc/logSplines/log_Psplines.py": "4cd4e66b878adc1c10b026e381542201607f70cef330e3c920fe6b6ac585578f",
+  "npc/logSplines/utils.py": "c427fb6f5d47e75b07723697497cdb112774e12236d8ba0d485c1a7194372cc9",
+  "npc/logSplines/__init__.py": "c5c8ca0e3cba9aa6305d3c768d94a65c524644c9fd542eb80ddd809f73401d49",
+  "npc/npcor/core.py": "80f37974c0ae0d6411f981d952b6d17fb70d6f8a4fc7cee3663c1290169a45d3",
+  "npc/npcor/input_test.py": "7ac45d4cba995af49df7ad3bbd34422b016f38bcabf27ed21e42005037f803bf",
+  "npc/npcor/mcmc.py": "4f668332128a4c1b5100ac22585b4b532b70962326fdedcfc84430b3b7cb25a6",
+  "npc/npcor/sampler.py": "eace681ad1e97116df03da172de1c9e39d99a1f087211f27ac4705e75e5c913d",
+  "npc/npcor/update_weights.py": "b19fea02a5c50f4c2b6ea84c39a8f46a3db6b2cf57aa6f32b20be9e511e8a6ea",
+  "npc/npcor/__init__.py": "140e629d997805674661a2c25a5087784b7508ad7bb81504283719759c1d1360"
+}

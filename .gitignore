@@ -1,0 +1,52 @@
+# Python and build outputs
+__pycache__/
+*.py[cod]
+*.egg-info/
+/build/
+/dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# Environments and private local settings, including relocated legacy copies
+.venv/
+.venv-*/
+venv/
+.env
+.env.*
+**/.git/
+Splines/.vscode/
+Splines/npc/.vscode/
+Splines/npc/.tmp/
+Splines/npc/local_packages/
+Splines/npc/pytest-cache-files-*/
+
+# Generated arrays, caches, plots and original large data products
+/data_cache/*
+!/data_cache/.gitkeep
+/generated_lisa_noise_*/
+/mohito_dataset_source_overview/
+/LISA SGWB Dataset/*.h5
+/LISA SGWB Dataset/*.hdf5
+/LISA SGWB Dataset/nohup.out
+/Splines/npc/data/
+*.h5
+*.hdf5
+*.npz
+*.npy
+*.zip
+*.tar.gz
+*.tar.xz
+
+# Keep the relocated npc/src code and bundled simulator source releases tracked.
+
+# Protected local history and legacy simulator releases (runtime is packaged separately).
+/archive/
+/LISA SGWB Dataset/
+/.vscode/
+*.log
+*.tmp
+# Tutorials are tracked; full executed validation notebooks/results stay in data_cache.
