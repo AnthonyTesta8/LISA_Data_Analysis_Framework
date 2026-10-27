@@ -1,0 +1,94 @@
+{
+  "source": "Original Spline/npc-main/npc-main/src/npc",
+  "upstream_repository": "https://github.com/NazeelaAimen/npc",
+  "upstream_version": "Local author snapshot; see npc/_version.py",
+  "runtime_files": [
+    {
+      "file": "npc/_version.py",
+      "source_sha256": "b8cc922930ffc3abb3fcab138baa12dadef5a627fb783cc1e0baa55d61c74504",
+      "installed_sha256": "b8cc922930ffc3abb3fcab138baa12dadef5a627fb783cc1e0baa55d61c74504",
+      "byte_identical": true
+    },
+    {
+      "file": "npc/logSplines/__init__.py",
+      "source_sha256": "bbe7e8db07b2d32e09f637bebdab4ba3541b15cd017ddccf2aef8dc2da635b2c",
+      "installed_sha256": "bbe7e8db07b2d32e09f637bebdab4ba3541b15cd017ddccf2aef8dc2da635b2c",
+      "byte_identical": true
+    },
+    {
+      "file": "npc/logSplines/knot_allocation.py",
+      "source_sha256": "1df861f06b7e30a9954d0dac8e0c817eb61c427137bd5cf46cbff43e7cd3a6ba",
+      "installed_sha256": "1df861f06b7e30a9954d0dac8e0c817eb61c427137bd5cf46cbff43e7cd3a6ba",
+      "byte_identical": true
+    },
+    {
+      "file": "npc/logSplines/log_Psplines.py",
+      "source_sha256": "4923dfcaeedcb0195f197213985380fa57c488b71dfd8b1d85b59305169bcba4",
+      "installed_sha256": "4923dfcaeedcb0195f197213985380fa57c488b71dfd8b1d85b59305169bcba4",
+      "byte_identical": true
+    },
+    {
+      "file": "npc/logSplines/logspline_data.py",
+      "source_sha256": "64edf7ce13368e94106d7f6f9b5fb916de8f2317b55b65adeaf4072a5eb0253b",
+      "installed_sha256": "64edf7ce13368e94106d7f6f9b5fb916de8f2317b55b65adeaf4072a5eb0253b",
+      "byte_identical": true
+    },
+    {
+      "file": "npc/logSplines/utils.py",
+      "source_sha256": "9fd60b5fbe4983ed76b256537a2a06daa3b6a1a9017a1c09d3c62c32fc1d00e5",
+      "installed_sha256": "4687423f136473641859b2a6a3c7faab3980effab0df55317600d4ee94093274",
+      "byte_identical": false
+    },
+    {
+      "file": "npc/npcor/__init__.py",
+      "source_sha256": "674c3d86961d4373cb8d89fc688c7e6202e651ca9b172568a3aa6a533a0ff395",
+      "installed_sha256": "674c3d86961d4373cb8d89fc688c7e6202e651ca9b172568a3aa6a533a0ff395",
+      "byte_identical": true
+    },
+    {
+      "file": "npc/npcor/core.py",
+      "source_sha256": "4f6b54c81a24198a4f32bcf27beb06afb56fa45990a228943d85c40dff6e07ed",
+      "installed_sha256": "4f6b54c81a24198a4f32bcf27beb06afb56fa45990a228943d85c40dff6e07ed",
+      "byte_identical": true
+    },
+    {
+      "file": "npc/npcor/input_test.py",
+      "source_sha256": "65aaccf4ade13841cad38340e74f4814f2b8f61cdef3c91491478fcba054cec9",
+      "installed_sha256": "65aaccf4ade13841cad38340e74f4814f2b8f61cdef3c91491478fcba054cec9",
+      "byte_identical": true
+    },
+    {
+      "file": "npc/npcor/mcmc.py",
+      "source_sha256": "a3e408c1ba3e0f30be3f8f1376b02f7f1884562554bb339c43b8e1b1abc62522",
+      "installed_sha256": "a3e408c1ba3e0f30be3f8f1376b02f7f1884562554bb339c43b8e1b1abc62522",
+      "byte_identical": true
+    },
+    {
+      "file": "npc/npcor/sampler.py",
+      "source_sha256": "540a4dd6532ad9d18231dc03f3bf7e49102c9fbea066be7ae0128ff3cd858ef2",
+      "installed_sha256": "540a4dd6532ad9d18231dc03f3bf7e49102c9fbea066be7ae0128ff3cd858ef2",
+      "byte_identical": true
+    },
+    {
+      "file": "npc/npcor/update_weights.py",
+      "source_sha256": "5fb870b1591face590b555434e7fb980b703f90be7ebafa7b88e9b36e6842f0e",
+      "installed_sha256": "5fb870b1591face590b555434e7fb980b703f90be7ebafa7b88e9b36e6842f0e",
+      "byte_identical": true
+    },
+    {
+      "file": "npc/utils.py",
+      "source_sha256": "5599ec763588807e387f72b1dc4d82bc7f63f1099d7d626ef9acf49948fa6b71",
+      "installed_sha256": "5599ec763588807e387f72b1dc4d82bc7f63f1099d7d626ef9acf49948fa6b71",
+      "byte_identical": true
+    }
+  ],
+  "compatibility_patch": {
+    "file": "npc/logSplines/utils.py",
+    "changes": [
+      "return phi_value -> return phi_value.item()",
+      "return delta_value -> return delta_value.item()"
+    ],
+    "reason": "NumPy 2.4 requires scalar values when assigning Gamma draws into scalar array cells. Sampling calls and all mathematical expressions remain unchanged."
+  },
+  "license_notice": "The supplied snapshot contains no license file or license declaration. No project license is assigned to this upstream code."
+}

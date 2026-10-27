@@ -1,0 +1,230 @@
+{
+  "description": "Author runtime versions from the noise-4a requirements.txt",
+  "packages": {
+    "lisainstrument": {
+      "version": "1.5",
+      "license": "BSD-3-Clause",
+      "metadata_url": "https://pypi.org/pypi/lisainstrument/1.5/json",
+      "artifacts": [
+        {
+          "filename": "lisainstrument-1.5-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/48/b0/5831c4d3846609fae2e0e93a89c0161ae2e7ee86ccf68bfed72b40a58154/lisainstrument-1.5-py3-none-any.whl",
+          "sha256": "a3d38acf6eca15501af31643a7fd7680cafbdee74987b25b27ac60e977d7b4e0"
+        },
+        {
+          "filename": "lisainstrument-1.5.tar.gz",
+          "url": "https://files.pythonhosted.org/packages/95/5f/8db2373d41c4733e70b87e30b8df651a117e6de58da057a3e1e2e252c8f3/lisainstrument-1.5.tar.gz",
+          "sha256": "cb3dece32fcba0542f90d6b528154c5ae2d34798dbef03a8e75c370523445e0c"
+        }
+      ],
+      "files": {
+        "lisainstrument/__init__.py": {
+          "upstream_sha256": "9f8bf78da184a68406a5e35e1b2c69869cfd5232304858d9f01dbe8fb5fbe163",
+          "sha256": "9f8bf78da184a68406a5e35e1b2c69869cfd5232304858d9f01dbe8fb5fbe163",
+          "archive_member": "lisainstrument/__init__.py"
+        },
+        "lisainstrument/containers.py": {
+          "upstream_sha256": "cabffd68abfcd8039686808c63c22ed21b40789d8c45b2ca6a95c431058546e5",
+          "sha256": "cabffd68abfcd8039686808c63c22ed21b40789d8c45b2ca6a95c431058546e5",
+          "archive_member": "lisainstrument/containers.py"
+        },
+        "lisainstrument/dsp.py": {
+          "upstream_sha256": "3d726e1c197102928d149b48afdb7aa85478a63eceae2c2fbba7834e2420c07c",
+          "sha256": "3d726e1c197102928d149b48afdb7aa85478a63eceae2c2fbba7834e2420c07c",
+          "archive_member": "lisainstrument/dsp.py"
+        },
+        "lisainstrument/hexagon.py": {
+          "upstream_sha256": "9d6b1e69e9c4cc045c330abbb50b1378e006c9d47cbf8e6b48be700147a66859",
+          "sha256": "9d6b1e69e9c4cc045c330abbb50b1378e006c9d47cbf8e6b48be700147a66859",
+          "archive_member": "lisainstrument/hexagon.py"
+        },
+        "lisainstrument/instrument.py": {
+          "upstream_sha256": "6eb0d7d51a844e1b9a617bbbc41afabfba6b5a26998f1602ec2144f64707e9b9",
+          "sha256": "6eb0d7d51a844e1b9a617bbbc41afabfba6b5a26998f1602ec2144f64707e9b9",
+          "archive_member": "lisainstrument/instrument.py"
+        },
+        "lisainstrument/noises.py": {
+          "upstream_sha256": "9645a963d70486cc4ce6080ea8a0fd12cc5dae9bc9627b4497023c1c9f54cb40",
+          "sha256": "9645a963d70486cc4ce6080ea8a0fd12cc5dae9bc9627b4497023c1c9f54cb40",
+          "archive_member": "lisainstrument/noises.py"
+        },
+        "lisainstrument/pyplnoise/__init__.py": {
+          "upstream_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "archive_member": "lisainstrument/pyplnoise/__init__.py"
+        },
+        "lisainstrument/pyplnoise/pyplnoise.py": {
+          "upstream_sha256": "352cfbc486821ff8e89dda9b5d1702e56f09975869c3cc3fea611047527259f1",
+          "sha256": "352cfbc486821ff8e89dda9b5d1702e56f09975869c3cc3fea611047527259f1",
+          "archive_member": "lisainstrument/pyplnoise/pyplnoise.py"
+        },
+        "_metadata/lisainstrument-1.5.dist-info/METADATA": {
+          "upstream_sha256": "db318aed97a3b43d45c8a99cc6055f0c1d8e582453f2bc2aed1c8c0e1a6c48ab",
+          "sha256": "db318aed97a3b43d45c8a99cc6055f0c1d8e582453f2bc2aed1c8c0e1a6c48ab",
+          "archive_member": "lisainstrument-1.5.dist-info/METADATA"
+        },
+        "lisainstrument/pyplnoise/LICENSE": {
+          "upstream_sha256": "f41f91a2c02f325efb2b1b7583b59c315ade98471530aa0eafb18761e00d7fee",
+          "sha256": "f41f91a2c02f325efb2b1b7583b59c315ade98471530aa0eafb18761e00d7fee",
+          "archive_member": "lisainstrument-1.5/lisainstrument/pyplnoise/LICENSE"
+        }
+      }
+    },
+    "pytdi": {
+      "version": "1.3.1",
+      "license": "BSD-3-Clause",
+      "metadata_url": "https://pypi.org/pypi/pytdi/1.3.1/json",
+      "artifacts": [
+        {
+          "filename": "pytdi-1.3.1-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/17/18/c4d05485e3862ef1af9a49e0b4bfbde7fe150b3dc8a438e0cd3022dc04c1/pytdi-1.3.1-py3-none-any.whl",
+          "sha256": "a09817515a56f60a451d37ad3b54637df3fb849b52a8b961d91a991da21108ad"
+        }
+      ],
+      "files": {
+        "pytdi/__init__.py": {
+          "upstream_sha256": "45fbd71b756dd2df4e17ceb995e5f67908167c4e117fe0d471f9529f6d621b4b",
+          "sha256": "45fbd71b756dd2df4e17ceb995e5f67908167c4e117fe0d471f9529f6d621b4b",
+          "archive_member": "pytdi/__init__.py"
+        },
+        "pytdi/core.py": {
+          "upstream_sha256": "a31da842629eccecf767208b56d1cb5ace1f9fc7b3c4c44e8c0a5166a7c4eef8",
+          "sha256": "a31da842629eccecf767208b56d1cb5ace1f9fc7b3c4c44e8c0a5166a7c4eef8",
+          "archive_member": "pytdi/core.py"
+        },
+        "pytdi/dsp.py": {
+          "upstream_sha256": "0ed40cb958705344317bba5dedb8caa804936ae9f34b609c0c750b09ed509de6",
+          "sha256": "0ed40cb958705344317bba5dedb8caa804936ae9f34b609c0c750b09ed509de6",
+          "archive_member": "pytdi/dsp.py"
+        },
+        "pytdi/interface.py": {
+          "upstream_sha256": "f0be8f7c751431ed7a30777153c80b220cbbfd07d4e78b036b2a9f89715fcea9",
+          "sha256": "f0be8f7c751431ed7a30777153c80b220cbbfd07d4e78b036b2a9f89715fcea9",
+          "archive_member": "pytdi/interface.py"
+        },
+        "pytdi/intervar.py": {
+          "upstream_sha256": "5b3fa758bded7d22035567cb29c2c852ca0ba82d44ba344b02847960fa069af7",
+          "sha256": "5b3fa758bded7d22035567cb29c2c852ca0ba82d44ba344b02847960fa069af7",
+          "archive_member": "pytdi/intervar.py"
+        },
+        "pytdi/michelson.py": {
+          "upstream_sha256": "a61ca450a6116d7e12363ac186352863610f06d8cb6465f21fa0e42422819122",
+          "sha256": "a61ca450a6116d7e12363ac186352863610f06d8cb6465f21fa0e42422819122",
+          "archive_member": "pytdi/michelson.py"
+        },
+        "pytdi/naming.py": {
+          "upstream_sha256": "d491543192dbe02931745d8a57919601a6f3e7155d2905d23738b6639dae5df0",
+          "sha256": "d491543192dbe02931745d8a57919601a6f3e7155d2905d23738b6639dae5df0",
+          "archive_member": "pytdi/naming.py"
+        },
+        "pytdi/ortho.py": {
+          "upstream_sha256": "0f47ae502e94fdef3436601d37c529bed6e043a8cbd9ba75d771f90e25e59b43",
+          "sha256": "0f47ae502e94fdef3436601d37c529bed6e043a8cbd9ba75d771f90e25e59b43",
+          "archive_member": "pytdi/ortho.py"
+        },
+        "pytdi/sagnac.py": {
+          "upstream_sha256": "15c59bde8e5371f4af837ee3f96da776f56601baefc5167df7169f771c8d21d7",
+          "sha256": "15c59bde8e5371f4af837ee3f96da776f56601baefc5167df7169f771c8d21d7",
+          "archive_member": "pytdi/sagnac.py"
+        },
+        "_metadata/pytdi-1.3.1.dist-info/AUTHORS": {
+          "upstream_sha256": "5dec6ba4b0d14cf1f80af58c231f4b8a874275b36dee8ac2e4a2618549bd0abb",
+          "sha256": "5dec6ba4b0d14cf1f80af58c231f4b8a874275b36dee8ac2e4a2618549bd0abb",
+          "archive_member": "pytdi-1.3.1.dist-info/AUTHORS"
+        },
+        "_metadata/pytdi-1.3.1.dist-info/LICENSE": {
+          "upstream_sha256": "94996235810013978c4aa90a88f023396e065c63459905db312f7e3c7aaf3278",
+          "sha256": "94996235810013978c4aa90a88f023396e065c63459905db312f7e3c7aaf3278",
+          "archive_member": "pytdi-1.3.1.dist-info/LICENSE"
+        },
+        "_metadata/pytdi-1.3.1.dist-info/METADATA": {
+          "upstream_sha256": "f4426ba5d04f6e6836f0d8e730f750c512198dd408ac2837b43ef9b1951248fe",
+          "sha256": "f4426ba5d04f6e6836f0d8e730f750c512198dd408ac2837b43ef9b1951248fe",
+          "archive_member": "pytdi-1.3.1.dist-info/METADATA"
+        }
+      }
+    },
+    "lisaconstants": {
+      "version": "1.3.4",
+      "license": "BSD-3-Clause (retained LICENSE file)",
+      "metadata_url": "https://pypi.org/pypi/lisaconstants/1.3.4/json",
+      "artifacts": [
+        {
+          "filename": "lisaconstants-1.3.4-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/ad/22/22295565353fccf40f579f7c0e08c8e88c4e503281acea10bffde954215b/lisaconstants-1.3.4-py3-none-any.whl",
+          "sha256": "fe76dd910945b7b5c43e601617f1a02c53bcf55d988f9bc7074527c6c779f9bf"
+        }
+      ],
+      "files": {
+        "lisaconstants/__init__.py": {
+          "upstream_sha256": "6f2bee34136ddb07902be7c3af730385fa4acd10752c4e4217b29a1aaecddf0e",
+          "sha256": "6f2bee34136ddb07902be7c3af730385fa4acd10752c4e4217b29a1aaecddf0e",
+          "archive_member": "lisaconstants/__init__.py"
+        },
+        "lisaconstants/cheader.py": {
+          "upstream_sha256": "0b42558ee92a8d97d13e0e514e47a6d002ad66c515a6e537dcf02c61a5ad1b66",
+          "sha256": "0b42558ee92a8d97d13e0e514e47a6d002ad66c515a6e537dcf02c61a5ad1b66",
+          "archive_member": "lisaconstants/cheader.py"
+        },
+        "lisaconstants/constants.py": {
+          "upstream_sha256": "5f6bbd9f692127c911e658e4ea4b2c58e83bb1424a36d4285b5a5bf23930cb2b",
+          "sha256": "5f6bbd9f692127c911e658e4ea4b2c58e83bb1424a36d4285b5a5bf23930cb2b",
+          "archive_member": "lisaconstants/constants.py"
+        },
+        "lisaconstants/meta.py": {
+          "upstream_sha256": "fd0b04e2189360b1b6e3ee3f4c2b997b85eaeaa2c7f100a488b04a1059f19c1f",
+          "sha256": "fd0b04e2189360b1b6e3ee3f4c2b997b85eaeaa2c7f100a488b04a1059f19c1f",
+          "archive_member": "lisaconstants/meta.py"
+        },
+        "_metadata/lisaconstants-1.3.4.dist-info/LICENSE": {
+          "upstream_sha256": "b715584dafc377d898a5000cc26103d27b56cb51fb72e0ece6ab030e609da35d",
+          "sha256": "b715584dafc377d898a5000cc26103d27b56cb51fb72e0ece6ab030e609da35d",
+          "archive_member": "lisaconstants-1.3.4.dist-info/LICENSE"
+        },
+        "_metadata/lisaconstants-1.3.4.dist-info/METADATA": {
+          "upstream_sha256": "66137cc38f5595f7fe16c03b566dc08bad778694943a28508315244362d281bc",
+          "sha256": "66137cc38f5595f7fe16c03b566dc08bad778694943a28508315244362d281bc",
+          "archive_member": "lisaconstants-1.3.4.dist-info/METADATA"
+        }
+      }
+    },
+    "lisaorbits": {
+      "version": "2.3",
+      "license": "BSD-3-Clause",
+      "metadata_url": "https://pypi.org/pypi/lisaorbits/2.3/json",
+      "artifacts": [
+        {
+          "filename": "lisaorbits-2.3-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/cb/0d/7a5308707d53b1dc06248a7a19b0ef8c902a4a588f66e61cbdc2ea27f91a/lisaorbits-2.3-py3-none-any.whl",
+          "sha256": "12e01017eee10baefc4f4fae163c81a0bec6d21a33fb6b51c89fb272bea74c67"
+        }
+      ],
+      "files": {
+        "lisaorbits/__init__.py": {
+          "upstream_sha256": "d540c745974f09c2d81cfbc2db08de4c392882f2d5943a0bfc91ac9ea2cd83e9",
+          "sha256": "d540c745974f09c2d81cfbc2db08de4c392882f2d5943a0bfc91ac9ea2cd83e9",
+          "archive_member": "lisaorbits/__init__.py"
+        },
+        "lisaorbits/orbits.py": {
+          "upstream_sha256": "777ba4354536a761b05c6a71d715b22d143a99e0a47250f71d5c13f4369d0d78",
+          "sha256": "777ba4354536a761b05c6a71d715b22d143a99e0a47250f71d5c13f4369d0d78",
+          "archive_member": "lisaorbits/orbits.py"
+        },
+        "lisaorbits/utils.py": {
+          "upstream_sha256": "49b618be94b55c233c78bde2b625b422fed541fa61867d5c2167135abf98dbaf",
+          "sha256": "49b618be94b55c233c78bde2b625b422fed541fa61867d5c2167135abf98dbaf",
+          "archive_member": "lisaorbits/utils.py"
+        },
+        "_metadata/lisaorbits-2.3.dist-info/METADATA": {
+          "upstream_sha256": "5ca65d041f410b7b425374eafd099ffbb27265c6347099e511d5147daf2ce1c3",
+          "sha256": "5ca65d041f410b7b425374eafd099ffbb27265c6347099e511d5147daf2ce1c3",
+          "archive_member": "lisaorbits-2.3.dist-info/METADATA"
+        }
+      }
+    }
+  },
+  "compatibility": {
+    "upstream_sources_modified": false,
+    "bootstrap": "Standard-library importlib.metadata is exposed under the historical importlib_metadata name. No noise, interpolation, filtering, or TDI algorithm changes."
+  }
+}

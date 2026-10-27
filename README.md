@@ -1,208 +1,184 @@
-# LISA noise, P-spline spectra and Mojito data
+# Framework Project
 
-A scientific Python workflow for generating LISA second-generation Michelson
-X2/Y2/Z2 instrument noise, fitting blocked periodograms with the retained local
-`npc` sampler, and combining explicitly selected Mojito TDI segments. Numerical
-methods return structured data. Plotting is optional.
+This project covers LISA
+instrument-noise generation, blocked PSDs and the P-spline estimator developed
+by Nazeela Aimen, Patricio Maturana-Russel, Avi Vajpeyi, Nelson Christensen and
+Renate Meyer. Mojito analysis can be added as a later section.
 
-The three independent sections are:
+| Folder | Notebook | Purpose | Current default input |
+| --- | --- | --- | --- |
+| Noise Generation Showcase | `NGS.ipynb` | Jean-Baptiste Bayle's walkthrough, with five diagnostic figures and functions inline | Generated 365.25 days at 0.5 Hz |
+| Noise Tutorial | `NTutorial.ipynb` | Condensed noise generation; imported helpers; final ASD figure | Generated 365.25 days at 0.5 Hz |
+| Spline Tutorial | `Spline_T.ipynb` | Nazeela Aimen's LISA spline demo using the supplied blocked periodograms | Six-month frequency-domain dataset: 36 blocks × 4,276 bins |
+| Tests | `DEMO.ipynb` | Generated noise, X2 PSD and appended paper-settings P-spline fit | User-selected one month at 0.4 Hz |
 
-| Section | Responsibility |
-| --- | --- |
-| `lisa_pspline.instrument_noise` | LISAInstrument/pytdi generation, caches and unchanged TM/OMS models |
-| `lisa_pspline.spline_analysis` | Configurable periodograms and the P-spline estimator |
-| `lisa_pspline.mojito` | Lazy HDF5 inspection, native stacking and selected-segment injection |
+All four folders share **`.venv/`** at this project root. Each notebook runs from
+its own folder and keeps its generated `data/` local. Numerical settings are
+visible in the notebooks. DEMO currently generates one month of data and starts
+its spectral analysis with the X-channel PSD comparison.
 
-## Installation
+## Repository contents
 
-Use Python 3.12 or newer. From the repository root (your local `Project/` directory), create an
-environment and install the package:
+Clone or download this repository, then follow the environment setup below.
+It includes the notebooks, supporting software, tests and the small `expected/`
+reference plots. Generated measurements, downloads and fitted results stay in
+each notebook's local `data/` directory and are excluded from Git. Empty data
+folders are included; the notebooks also create their required subfolders.
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -e '.[notebooks]'
-```
+Notebook outputs stay local too. Git stores clean notebook source while your
+working notebook can keep its displayed results. For Git clones, install the
+filter described in [ENVIRONMENT.md](ENVIRONMENT.md).
 
-For library use, `python -m pip install -e .` installs the core dependencies.
-Use the resulting interpreter as the notebook kernel. No user-wide kernel
-registration or `sys.path` edits are needed. The four retained simulation releases are bundled under
-`lisa_pspline/instrument_noise/_vendor/`, so the editable package and built wheel
-use the same versions. See [installation](docs/installation.md)
-for dependency layout, portability and licence considerations.
+## Start here
 
-Raw HDF5 files belong outside the repository, normally in the sibling
-`../Mohito Data/` directory. To choose another directory before launching Python:
+1. Open **Framework Project** as the folder in VS Code.
+2. Select **Python (Framework Project)** as the notebook kernel.
+3. Read the settings, then run the notebook from top to bottom. Instrument
+   generation and production-length MCMC can take substantial time and memory.
 
-```powershell
-$env:LISA_MOJITO_DATA_DIR = 'D:\data\Mojito'
-$env:LISA_CACHE_DIR = 'D:\results\lisa_cache'
-```
+The shared environment is installed on this computer. Start Jupyter from this
+folder with `.\.venv\Scripts\python.exe -m notebook`. See
+[ENVIRONMENT.md](ENVIRONMENT.md) for recreation and compatibility notes.
+`requirements.txt` at the project root is the single dependency file for all
+four notebook folders. It records the tested package versions, including the
+LISA, spline and Jupyter dependencies. Install it once into the shared environment.
 
-## Start with a tutorial
+The noise folders retain the dataset's local simulation releases. Their
+`Software/README.md` files record versions, provenance and licences. The spline
+section has a separate, single copy of Nazeela Aimen's NPC source under
+`Spline Tutorial/Software/`, reused by DEMO. It does not install a different NPC
+package from PyPI or GitHub. Restart a kernel after importing a different NPC or
+simulator version.
 
-- [DEMO_Pipeline.ipynb](notebooks/DEMO_Pipeline.ipynb) executes a small synthetic
-  example by default and provides an explicit switch for instrument simulation.
-  It demonstrates custom blocks, a short sampler run and native file stacking.
-- [Mojito_Tutorial.ipynb](notebooks/Mojito_Tutorial.ipynb) creates tiny illustrative
-  HDF5 fixtures and demonstrates inspection, native stacking, independent source
-  and noise selections, and a user-supplied coalescence-time anchor.
-- [Main_Pipeline.ipynb](notebooks/Main_Pipeline.ipynb) retains the research
-  dashboard, production settings and directly editable plotting cells. Its five
-  stages generate instrument noise, fit it, fit official Mojito NOISE with three
-  parametric components, inject a source, and fit the combined data.
+## Noise generation and PSDs
 
-Tutorial fixtures are synthetic examples of the HDF5 layout, not ESA data or
-instrument simulations. Short MCMC runs check execution; they do not establish
-convergence. Main's `QUICKTEST=True` uses ten days. Its production duration is
-six months, with 15,000 iterations, 1,000 burn-in iterations and thinning by 2.
-Instrument generation and production fitting can take substantial time; select
-them deliberately. Existing research notebooks remain available as references.
+The setup disables all noise sources, then enables only test-mass acceleration
+and ISI-carrier OMS noise. Laser locking remains configured; laser noise is
+turned off. Instrument generation and TDI combinations retain the released
+software and physical settings. No native channel is rescaled or resampled.
 
-## Library examples
+Every noise notebook writes `data/instrument.h5` and `data/tdi.h5`. The latter
+stores time in seconds and X2/Y2/Z2 carrier-frequency fluctuations in Hz, along
+with instrument metadata. The showcase and Noise Tutorial additionally save
+`tdi_asd.npz` and `tdi_asd.png`; the showcase saves its intermediate figures too.
+DEMO currently omits the ASD figure and saves its X2 PSD comparison as
+`x_channel_noise_model.png` and `x_channel_psd.npz`.
 
-Each section can be imported directly. The public top-level API also retains
-the existing functional names and adds the settings classes.
+DEMO's PSD settings remain in its X-channel section: complete five-day blocks,
+mean centering, Kaiser beta 5, edge trimming, frequency limits and the displayed
+block index. The figure shows one representative block with TM, OMS and combined
+model PSDs. All complete blocks are retained for inference; plotting one block
+does not restrict the fit to that block. The current one-month, 0.4 Hz record
+provides six complete five-day blocks after the configured trim. Aimen et al.
+used 18, 36 and 73 blocks for their three-, six- and twelve-month analyses;
+DEMO's shorter record generally yields greater sampling uncertainty.
 
-```python
-from lisa_pspline.instrument_noise import LISANoiseGenerator
-from lisa_pspline.config import QUICKTEST_DURATION
+Only spectral estimation and drawing use edge trimming or display decimation;
+HDF5 channels remain complete. Rerun from Instrument construction to generate a
+fresh realization and replace local outputs. Writing the same simulated
+Instrument again reuses its in-memory data, as in Bayle's dataset software. No seed
+was fixed in that noise walkthrough, so new realizations vary.
 
-generator = LISANoiseGenerator(duration=QUICKTEST_DURATION, seed=498)
-noise = generator.generate()  # Matching settings-hashed caches are reused.
-print(noise.x2.shape, noise.fs, noise.dt, noise.duration)
-print(noise.metadata_summary)
-```
+A full year contains 15,778,801 samples per channel at 0.5 Hz, or 31,557,601 at
+1 Hz. Intermediate instrument arrays require substantial RAM and disk space.
+The execution timing recorded in Bayle's supplied one-year showcase is about
+3 hours 23 minutes; another machine's runtime will differ.
 
-Only test-mass acceleration and ISI carrier OMS noise are enabled in this
-reproduction. Second-generation Michelson channels retain native carrier
-frequency fluctuations in Hz, without laser-frequency normalization.
+## P-spline analysis
 
-Spline estimation accepts a uniformly spaced positive frequency vector and a
-single periodogram or a matrix of block periodograms. It does not require the
-instrument generator or Mojito loader:
+[Spline Tutorial/README.md](<Spline Tutorial/README.md>) explains the standalone
+`Spline_T.ipynb` workflow. Its input is the original released **periodogram
+matrix**, not six months of time-series samples. The notebook downloads the two
+source text files under its own `data/downloads/` using Nazeela Aimen's simple
+streaming-download pattern in `LISA_demo.ipynb`.
+It does not generate instrument noise or reapply a Kaiser window to those PSDs.
 
-```python
-import numpy as np
-from lisa_pspline.spline_analysis import compute_blocked_periodograms, PSplineEstimator
+The two spline uses deliberately have different visible controls:
 
-samples = np.random.default_rng(498).normal(size=8192)
-spectrum = compute_blocked_periodograms(
-    samples, fs=1.0, block_size=512, edge_trim=0,
-    window="hann", center_blocks=True, detrend=False,
-    f_min=1 / 512, f_max=0.4,
-)
-estimator = PSplineEstimator(
-    parametric_model=lambda f: np.full_like(f, 2.0),  # White-noise one-sided PSD.
-    n_knots=8, n_iter=100, burnin=50, thin=2, seed=498,
-    initial_weights="log_periodogram",
-)
-fit = estimator.fit(spectrum.freq, spectrum.blocks)
-```
+| Analysis | Iterations | Burn-in | Thin | Knots | Retained PSD draws |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Spline_T defaults from Aimen's LISA demo | 1,500 | 1,000 | 10 | 10, logarithmic placement | 50 |
+| Appended DEMO settings from Aimen et al. | 15,000 | 1,000 | 2 | 15, logarithmic placement | 7,000 |
 
-This short chain is an execution example. Use diagnostics and adequate sampling
-for inference. Named parametric components are `"TM"`, `"OMS"` and `"TM+OMS"`;
-a positive array or callable supports another application. Selecting a component
-does not declare it the true spectrum.
+Both use **OMS** as the parametric component. Spline_T fits all 36 released
+blocks. DEMO fits all complete blocks from its own generated record. Both
+notebooks declare Nazeela Aimen's `tdi_transfer_functions`, `oms_noise_asd` and
+`testmass_noise_asd` functions directly, then calculate their analytic OMS
+baseline on the input frequency grid. Aimen's copied NPC
+sampler averages blocks internally and retains their count in its likelihood.
+No mean-only vector is substituted for the block matrix.
 
-```python
-from lisa_pspline.visualization import plot_psd_fit
+The figures show the posterior median, both boundary curves and the filled band
+returned by Aimen's `compute_ci`. This is its nominal 90% band,
+not pointwise fifth/ninety-fifth percentiles. Spline_T follows Nazeela Aimen's
+`LISA_demo.ipynb` and plots the linear-PSD fractional difference
+`(q - benchmark) / benchmark` in its lower panel. DEMO follows Figure 2 of the
+[P-spline study by Aimen et al.](https://arxiv.org/abs/2510.00533v3) and instead
+plots `(q_log - log(benchmark)) / abs(log(benchmark))`, where `q_log` is a
+posterior summary of the log PSD. Both metrics are dimensionless and neither
+is multiplied by 100. They have different scales and should not be compared
+directly. The combined analytic TM+OMS model is an approximate benchmark.
 
-fig = plot_psd_fit(spectrum, fit)  # One panel; first block shown by default.
-fig.savefig("example_psd.png", dpi=180)
-```
+Each notebook saves `pspline_psd.png` and the fitted summary arrays in
+`data/results/pspline_psd.npz`. DEMO also saves its log-PSD summary curves
+(`log_median_psd`, `log_lower_psd` and `log_upper_psd`) for its lower panel. Spline_T also saves
+`input_periodogram_and_models.png`. The notebooks contain the fit and its result
+plots, without iteration or likelihood-trace plots. Nazeela Aimen's supplied tests
+are described and included in `Spline Tutorial/`.
 
-The figure includes the median, both boundary curves, and the filled **uniform
-90% credible band** returned by `npc`. These boundaries are not pointwise 5th
-and 95th percentiles. `fit.ci_lower` and `fit.ci_upper` are accurately named
-aliases; legacy `psd_lower_5`/`psd_upper_95` names remain for compatibility.
-An error panel is optional and requires an explicitly supplied `reference_psd`.
-The supplied Mojito noise estimates are estimated covariances, not guaranteed
-theoretical truth.
+## Units and source differences
 
-Native Mojito selection does not transform sample values:
+Native TDI samples are in **Hz**, density PSDs in **Hz²/Hz**, and ASD in
+**Hz/√Hz**. Correct labels do not imply any numerical unit conversion. Pass
+linear density PSDs to the sampler, not ASD values or logarithmic periodograms.
+The frequency grid remains in Hz. Logarithmic knot placement does not mean an
+irregular Fourier grid: Aimen's NPC sampler expects uniformly spaced bins.
 
-```python
-from lisa_pspline.mojito import MojitoDataset, TimeSegment
+The noise showcase is adapted from Jean-Baptiste Bayle's
+[LISA SGWB Dataset (noise-4a)](https://doi.org/10.5281/zenodo.15698080),
+including the supplied `noise-4.ipynb`.
+Changes remove cluster-specific paths and shell-copy commands, make settings
+explicit and keep outputs local. Its retained versions are LISAInstrument 1.5,
+PyTDI 1.3.1, LISAConstants 1.3.4 and LISAOrbits 2.3. A newer simulator can change
+the noise model. The spline study by Aimen et al. states one year at 1 Hz and names LISAInstrument
+1.1.1; the released showcase/data use 0.5 Hz and requirements pin Instrument
+1.5. This is a documented reconstruction, not a bit-for-bit reproduction of an
+unavailable run from Aimen et al. The instrument framework is described by
+Jean-Baptiste Bayle and Olaf Hartwig in
+[Unified model for the LISA measurements and instrument simulations
+(2023)](https://doi.org/10.1103/PhysRevD.107.083019).
 
-dataset = MojitoDataset("../Mohito Data/your_file.h5")
-print(dataset.channels)
-print(dataset.inspect())  # Metadata and shapes; no full TDI read.
-selected = dataset.read(TimeSegment.elapsed(86400, 2 * 86400))
-print(selected.metadata_summary)
-```
+The spline method is based on Nazeela Aimen, Patricio Maturana-Russel,
+Avi Vajpeyi, Nelson Christensen and Renate Meyer's
+[Bayesian power spectral density estimation for LISA noise based on penalized
+splines with a parametric boost](https://arxiv.org/abs/2510.00533v3).
+The tutorial uses the [LISA periodogram data released by Aimen et al.](https://doi.org/10.5281/zenodo.17169792)
+and [Nazeela Aimen's NPC implementation](https://github.com/NazeelaAimen/npc).
+Thirteen runtime Python files are copied locally; twelve are byte-identical.
+Exactly two scalar `.item()` return fixes in the remaining file accommodate
+NumPy 2.4, without changing the random draws or sampler equations. See
+[SOURCE.md](<Spline Tutorial/Software/SOURCE.md>) for hashes and attribution.
+The original scikit-fda spline backend is retained. No licence is invented for
+an upstream source snapshot without a licence declaration.
 
-Selections default to half-open intervals `[start, stop)`. Use absolute
-timestamps, sample indices or an explicitly supplied coalescence anchor when
-needed. Native stacking validates shared cadence, timestamps, units and coverage.
-Cross-dataset injection supports independent selections of source and generated
-noise. Resampling and amplitude/unit transformations require explicit choices
-and are reported and recorded. See the Mojito tutorial for executable examples.
+## Verification
 
-## Scientific conventions
+The 23 October 2026 noise checks executed all code cells of the then-current
+three noise notebooks using separate two-day verification copies. Generation,
+TDI channels, HDF5 metadata, saved ASD arrays and figures passed. These were
+shorter checks; they did not run the full-year default generation.
 
-Native time-series units are **Hz**. A density periodogram of those samples has
-units **Hz²/Hz**. No numerical normalization accompanies the corrected labels.
-Fractional-frequency data would instead have PSD units Hz⁻¹; do not mix these
-conventions. See [units and data integrity](docs/units_and_data.md).
+The existing DEMO PSD section was checked against the user's one-month, 0.4 Hz
+record and produced six complete five-day blocks. Density normalization and its
+sampling-frequency scaling were checked. On 26 October, the shared environment
+was also checked with actual kernels from those three noise folders. These
+historical checks predate the new spline sections.
 
-Default periodograms reproduce the historical five-day Kaiser-windowed
-calculation, including its four-sample block adjustment. At 0.4 Hz this gives
-172,796 samples per block. Custom `block_size` uses that exact sample count;
-`reproduction=False` uses the nominal `block_days` duration without the historical
-adjustment. Mean centering, detrending, window, edge trim and band are explicit
-settings recorded with the output.
-
-The estimator receives **all blocks**, averaging them internally while retaining
-their count in the likelihood. Drawing `spectrum.blocks[0]` changes only the
-display. Main's Mojito model comparison draws both the first-block and mean
-periodograms. Its TM-only, OMS-only and TM+OMS fits each use the same complete
-input matrix and show no theoretical-error panel.
-
-The underlying sampler equations, transfer functions, existing numerical values
-and production caches are retained. See [reproducibility](docs/reproducibility.md)
-and the existing [validation record](VALIDATION.md) for the distinction between
-numerical preservation, execution checks and statistical convergence.
-
-## Structure and compatibility
-
-```text
-Project/
-├── lisa_pspline/
-│   ├── instrument_noise/     # generator.py, models.py
-│   ├── spline_analysis/      # periodogram.py, estimator.py
-│   ├── mojito/               # loader.py, injection.py, noise.py
-│   ├── config.py
-│   ├── artifacts.py
-│   └── visualization.py      # Optional Matplotlib dependency at import time
-├── Splines/npc/src/npc/      # Retained sampler; previously Github_Code/npc/
-├── notebooks/
-├── tests/
-├── scripts/
-├── docs/
-└── data_cache/               # Ignored arrays, chains, tutorial fixtures, figures
-```
-
-Old flat imports remain compatibility shims: `noise_generator`, `noise_models`,
-`periodogram`, `pspline_estimator`, `source_injector`, `mohito_noise`, and
-`plotting`. New code should use the three sections and `visualization`.
-See [migration notes](docs/migration.md) before changing existing notebooks.
-
-## Verification and repository hygiene
-
-From `Project/`, run the small synthetic/unit suite with:
-
-```powershell
-python -m unittest discover -s tests -v
-```
-
-Large raw HDF5 files, generated NPZ files, MCMC chains, local environments,
-temporary files and notebook checkpoint directories are ignored. They are not
-needed to download the source or execute the synthetic tutorials. Preserve
-scientific results separately; ignoring them does not delete existing files.
-Keep `archive/upstream_npc_git/` as local upstream provenance.
-
-Bundled software retains its attribution and licence files. A licence for the
-local `npc` source has not yet been identified; this project does not invent
-redistribution permission for that code. Resolve that before public distribution
-of a combined package. A private repository does not replace upstream licence
-obligations.
+The simplified Spline_T executed top to bottom in the shared kernel on
+26 October 2026, including its direct downloads and all 36 periodogram blocks.
+Every revised DEMO spline cell also executed in a fresh shared kernel using its
+six saved generated periodograms; the unchanged generation cells were preserved.
+Saved summaries were finite, positive and correctly ordered, and their inputs
+matched the downloaded/generated spectra. The inline noise functions matched
+Nazeela Aimen's implementation numerically, all seven original unit checks passed, and
+the plots were reviewed. Execution alone does not establish convergence.
