@@ -1,8 +1,9 @@
 # Shared Python environment
 
-All four notebook folders use **Framework Project/.venv**, created with Python
-3.14.2 on Windows x64. The notebook kernel is **Python (Framework Project)**.
-The environment is isolated from globally installed and user-site packages.
+All six notebooks in the five project folders use **Framework Project/.venv**,
+created with Python 3.14.2 on Windows x64. Select the notebook kernel
+**Python (Framework Project)**. The environment is isolated from globally
+installed and user-site packages.
 
 ## Use the environment
 
@@ -12,11 +13,12 @@ shared kernel. Select **Python (Framework Project)** if the editor asks for a
 kernel. A running notebook keeps its current process until you switch kernels;
 switching does not rerun generation automatically.
 
-Each notebook still runs from its own folder and writes into its own `data/`.
-The noise folders' `Software.activate()` calls select the LISA
-sources supplied with Jean-Baptiste Bayle's dataset. Spline_T and DEMO select
-the shared local NPC source under `Spline Tutorial/Software/`. Simulation, periodogram and fit settings remain in
-their notebooks; changing kernels does not substitute another dataset.
+Each notebook runs from its containing folder and writes into that folder's `data/`.
+The noise notebooks' `Software.activate()` calls select the LISA sources
+supplied with Jean-Baptiste Bayle's dataset. Spline_T, DEMO and DEMO2 select the
+shared local NPC source under `Spline Tutorial/Software/`. Mojito Tutorial and
+DEMO2 use the installed Mojito package directly. Simulation, periodogram, fit
+and data-selection settings remain in their notebooks.
 
 To start Jupyter from PowerShell in the Framework Project folder:
 
@@ -36,7 +38,7 @@ or changes to PowerShell execution policy.
 ## Requirements
 
 **`requirements.txt` at the Framework Project root is the only project
-requirements file.** All four notebook folders use it and the same `.venv/`.
+requirements file.** All five notebook folders use it and the same `.venv/`.
 It includes exact versions for the tested Windows/Python 3.14 environment,
 including transitive dependencies, plus the retained platform-specific entries
 from the adapted requirements supplied with Jean-Baptiste Bayle's dataset.
@@ -47,36 +49,26 @@ Install dependencies once from Framework Project:
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-The LISA releases remain **Instrument 1.5**, **PyTDI 1.3.1**, **Constants 1.3.4**
-and **Orbits 2.3**, as in Bayle's dataset requirements. They are also installed in the
-environment; the notebooks continue to use their identical bundled sources.
+The noise folders retain bundled **Instrument 1.5**, **PyTDI 1.3.1**,
+**Constants 1.3.4** and **Orbits 2.3**.
+`Software.activate()` selects those copies for noise generation. The shared
+environment installs **LISAConstants 2.0.2** for Mojito, while the noise
+notebooks continue using their unchanged local 1.3.4 source and metadata.
 The scientific-library versions already tested with these notebooks are fixed:
 NumPy 2.4.2, SciPy 1.17.0, h5py 3.15.1 and Matplotlib 3.10.8.
 The spline extension additionally pins **scikit-fda 0.10.1** and
 **multimethod 1.12** in the root requirements. These retain Nazeela Aimen's
-scikit-fda backend with the tested dispatch API; they are compatible runtime
-choices for this environment, not a claim that the entire original NPC
-environment used by Aimen has been reconstructed.
+scikit-fda backend with the tested dispatch API. NPC itself is imported from
+the local source; no separate NPC installation is needed. The source and its
+NumPy compatibility changes are documented in
+[SOURCE.md](<Spline Tutorial/Software/SOURCE.md>).
 
-Bayle's requirements file is a complete 2023 Linux-environment snapshot. Its
-older binary packages cannot be installed unchanged on Python 3.14. The shared requirements
-retain the original package names, with compatible versions and these exceptions:
+Mojito is pinned to **0.5.0**, with **cattrs 26.2.1**, **setuptools 84.2.1**
+and **LISAConstants 2.0.2**. The notebooks use its `MojitoL1File` reader.
+Documentation for other releases may use a different API, such as `open_l1`.
+See the [official installation guide](https://mojito-e66317.io.esa.int/content/installation.html)
+and [Mojito section README](<Mojito Documentation/README.md>) for the release-specific examples.
 
-- `ptplot`: the private Linux filesystem path in Bayle's snapshot is unavailable. The
-  notebooks do not import it, and no unrelated package with that name is used.
-- `healpy` and `lisagwresponse`: kept as non-Windows requirements for Bayle's
-  GW-response/sky workflow. They are not needed for these noise-only notebooks;
-  [Healpy does not support Windows](https://pypi.org/project/healpy/).
-- `pexpect` and `ptyprocess`: Unix terminal dependencies, enabled only outside Windows.
-- `backports.zoneinfo`: enabled only for Python versions older than 3.9, since
-  newer Python includes `zoneinfo` in its standard library.
-
-Other original tools, including Papermill, Black and Django, are included in the
-compatible environment even though the current noise notebooks do not use them.
-This is a working modern environment with Bayle's supplied LISA releases and the
-retained spline backend, rather than a claim that the entire historical
-environment was reproduced unchanged. NPC itself is imported from the copied
-local source; do not install another NPC release from a package index.
 
 ## Recreate the environment
 
@@ -108,7 +100,7 @@ Generated and downloaded files remain in each notebook's `data/` folder.
 Git excludes those files, the Python environment and notebook caches; the
 small `expected/` reference plots are included as examples.
 
-After cloning with Git, install the notebook-output filter once from the
+**After cloning with Git**, install the notebook-output filter once from the
 project root using the newly created environment:
 
 ```powershell
@@ -120,37 +112,26 @@ store their source without those outputs. The filter uses Python's standard
 library and needs no additional dependency. It is configured locally for each
 clone. Downloading a ZIP and running notebooks does not require this Git step.
 
-## Validation
+## Local imports and fresh kernels
 
-On 26 October 2026, dependency checks passed and an actual shared Jupyter kernel
-was started from each of the three notebook folders. Each kernel imported the
-original local LISA releases, generated a temporary 2,401-sample noise record,
-computed X2/Y2/Z2 and rendered an ASD figure. The tutorial TDI writers and DEMO
-periodogram helper also passed their environment checks. The existing notebook
-cells, outputs and generated datasets were preserved.
+Use a fresh kernel when moving between the noise notebooks and the Mojito
+Tutorial. They share an environment but select different LISAConstants sources:
 
-## Spline extension
+| Workflow | LISAConstants source | Mojito use |
+| --- | --- | --- |
+| NGS and NTutorial | Bundled 1.3.4 selected by `Software.activate()` | None. |
+| DEMO | Bundled 1.3.4 selected for noise generation | Section 6 uses the core reader and lazy addition alongside the simulation releases. |
+| Mojito Tutorial and DEMO2 | Installed 2.0.2; no noise-folder activation | Direct reader use. Mojito Tutorial also uses orbital helpers that require the 2.x indexing API. |
 
-`Spline Tutorial/Spline_T.ipynb` and the appended section of `Tests/DEMO.ipynb`
-use the same copied NPC source by Nazeela Aimen at
-`Spline Tutorial/Software/npc/`. Its 13 runtime files retain the original sampler and scikit-fda construction; exactly
-two scalar `.item()` returns in one file accommodate NumPy 2.4. See the local
-`SOURCE.md` for attribution and SHA-256 records. There is no alternate spline
-backend or new pip-installed NPC package.
+DEMO's source-plus-noise example does not import Mojito's orbital helpers.
+For the geometry and coordinate examples, run Mojito Tutorial in a fresh
+kernel so that it selects the installed LISAConstants 2.0.2. Switching the
+environment selector alone does not unload modules in an existing Python process.
 
-VS Code analysis paths include `Spline Tutorial/` and its `Software/` directory.
-These editor paths aid completion; each notebook adds the local `Software/`
-directory to its import path before importing NPC. Restart a kernel after
-importing another NPC copy. The analytic noise functions and download code are
-declared directly in the notebooks. All notebooks keep data and results local.
-
-The shared spline dependencies are installed, `pip check` passes, and the
-single requirements file records the tested package versions. On 26 October 2026, the
-simplified Spline_T executed completely in the shared kernel, including the
-downloads and all 36 released blocks. All revised DEMO spline cells also ran in
-a fresh shared kernel against its six saved generated blocks. Nazeela Aimen's
-seven supplied unit checks passed with the same environment and local NPC source.
-These checks establish compatibility and execution, rather than convergence.
+The spline notebooks add `Spline Tutorial/Software/` to their import paths
+before importing the NPC source. VS Code's extra analysis paths
+provide completion for the same files. Restart the kernel if a different NPC
+copy has already been imported.
 
 ## Scientific sources
 
@@ -162,3 +143,5 @@ in [Unified model for the LISA measurements and instrument simulations
 The copied [NPC implementation by Nazeela Aimen](https://github.com/NazeelaAimen/npc)
 supports the [P-spline study by Aimen, Maturana-Russel, Vajpeyi, Christensen
 and Meyer](https://arxiv.org/abs/2510.00533v3).
+The reader and data infrastructure come from
+[Jean-Baptiste Bayle and the LISA DDPC Mojito project](https://mojito-e66317.io.esa.int/).
