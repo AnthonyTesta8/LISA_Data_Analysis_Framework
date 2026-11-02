@@ -41,7 +41,7 @@ or changes to PowerShell execution policy.
 requirements file.** All five notebook folders use it and the same `.venv/`.
 It includes exact versions for the tested Windows/Python 3.14 environment,
 including transitive dependencies, plus the retained platform-specific entries
-from the adapted requirements supplied with Jean-Baptiste Bayle's dataset.
+from the adapted requirements.
 
 Install dependencies once from Framework Project:
 
@@ -132,16 +132,3 @@ The spline notebooks add `Spline Tutorial/Software/` to their import paths
 before importing the NPC source. VS Code's extra analysis paths
 provide completion for the same files. Restart the kernel if a different NPC
 copy has already been imported.
-
-## Scientific sources
-
-The retained simulation releases come from Jean-Baptiste Bayle's
-[LISA SGWB Dataset (noise-4a)](https://doi.org/10.5281/zenodo.15698080).
-The instrument framework is described by Jean-Baptiste Bayle and Olaf Hartwig
-in [Unified model for the LISA measurements and instrument simulations
-(2023)](https://doi.org/10.1103/PhysRevD.107.083019).
-The copied [NPC implementation by Nazeela Aimen](https://github.com/NazeelaAimen/npc)
-supports the [P-spline study by Aimen, Maturana-Russel, Vajpeyi, Christensen
-and Meyer](https://arxiv.org/abs/2510.00533v3).
-The reader and data infrastructure come from
-[Jean-Baptiste Bayle and the LISA DDPC Mojito project](https://mojito-e66317.io.esa.int/).

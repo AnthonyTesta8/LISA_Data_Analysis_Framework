@@ -1,6 +1,6 @@
 # One shared requirements file for all Framework Project notebooks.
 # Tested on Windows x64 with Python 3.14.2.
-# Exact installed versions include the LISA, spline, Mojito and Jupyter dependencies.
+# installed versions include the LISA, spline, Mojito and Jupyter dependencies.
 # NPC implementation by Nazeela Aimen is imported from local Software/npc:
 # https://github.com/NazeelaAimen/npc
 # Install from Framework Project: .\.venv\Scripts\python.exe -m pip install -r requirements.txt

@@ -68,6 +68,12 @@ not windowed or squared again. Aimen's `test_core_fun.py` and
 `test_splines.py` are included in this folder and described in its README.
 
 
+The spline code in the `npc` folders was downloaded from
+[Nazeela Aimen's NPC repository](https://github.com/NazeelaAimen/npc) on
+**October 26, 2026**. No release number was listed on GitHub at the time
+of download. At the time this note was written, the latest commit from
+Nazeela Aimen was dated **September 19, 2025**.
+
 ## Mojito data
 
 [Mojito Documentation](<Mojito Documentation/README.md>) introduces the brick
