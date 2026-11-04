@@ -33,6 +33,16 @@ Jupyter instead of VS Code, start it from this folder:
 .\.venv\Scripts\python.exe -m notebook
 ```
 
+**On Apple computers (macOS)**, create a new environment on the Mac and use
+`.venv/bin/python` in place of the Windows `.venv/Scripts/python.exe` path.
+See [Running on macOS](ENVIRONMENT.md#running-on-macos-apple-computers) for
+Python installation, Terminal commands, VS Code kernel selection and the Git
+notebook filter. The requirements file skips the Windows-only `pywinpty`
+package on Macs. The project has been tested on Windows; the macOS setup
+still needs verification. The current Numba/llvmlite pins have ARM64 wheels
+for Apple Silicon but no Intel-Mac wheels; Intel Macs need further dependency
+work, as described in the environment guide.
+
 The noise notebooks use the simulation releases in their local `Software/`
 folders. Spline_T, DEMO and DEMO2 share the NPC source under
 `Spline Tutorial/Software/`. Mojito is installed in the shared environment.
