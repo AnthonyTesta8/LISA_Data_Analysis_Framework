@@ -102,6 +102,9 @@ be tracked normally.
 The notebooks and root `requirements.txt` are shared across computers. The
 recorded runtime checks were performed on Windows x64 with Python 3.14.2.
 
+The requirments doc notes some platform-specific entries that Bayle used 
+in the noise generation that are not used when running this project on windows 11.
+
 
 See the [Numba platform-support change](https://numba.readthedocs.io/en/latest/release/0.63.0-notes.html#deprecation-of-macos-x86-64-intel-support)
 and the release files for [Numba 0.68.0](https://pypi.org/project/numba/0.68.0/#files)
