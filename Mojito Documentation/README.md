@@ -76,24 +76,38 @@ establish good data quality. If a different brick provides flags, choose a
 contiguous unflagged interval for Welch estimation. Deleting individual samples
 would invalidate the original uniform cadence.
 
-The raw time plot retains channel offsets. Welch removes each segment's mean,
-as declared in the notebook. Slow trends and finite-window leakage still affect
-the low-frequency estimate; this short example is not a precision estimate over
-the complete frequency band. Section 6 discusses changing these choices. The
-supplied covariance is a comparison estimate, so no relative-error panel is used.
+The raw time plot retains the original samples and their offsets. Section 6
+compares two Welch PSDs with the same samples, window, segment length, overlap
+and density normalization. The gray curve removes each segment's mean only;
+the dashed orange curve also removes its fitted linear trend. The blue curve
+is the supplied covariance diagonal on its own grid, without rescaling.
+
+`welch_detrend="linear"` is the primary default. Choosing `"constant"` or
+`"linear"` changes the compatible `x2_psd` output; the figure always shows
+both comparisons. Other choices are rejected explicitly. In the default
+one-day example, linear detrending greatly reduces the low-frequency excess
+from the slopes left by mean removal alone. This comparison does not establish
+the physical origin of the slow variation. Detrending also removes genuine
+slow variation, so closer agreement is not a precision low-frequency
+validation. The supplied covariance remains a comparison estimate, and no
+relative-error panel is used.
 
 ## Local outputs
 
 The notebook creates the following under `data/results/`:
 
 - `noise_tdi_selection.png`: XYZ time series, with elapsed time in seconds.
-- `noise_x2_psd.png`: empirical X2 PSD and the supplied covariance diagonal.
+- `noise_x2_psd.png`: mean-only (gray), linearly detrended (dashed orange)
+  X2 Welch PSDs and the supplied covariance diagonal (blue).
 - `noise_selection.npz`: complete selected XYZ arrays in Hz and Doppler units,
   AET Doppler arrays, elapsed times, sampling information and quality flags.
   If flags were not supplied, `xyz_flags` is empty and `flags_available` is false.
-- `noise_x2_psd.npz`: empirical and supplied PSDs with their separate frequency grids.
+- `noise_x2_psd.npz`: both `x2_psd_constant` and `x2_psd_linear`, the
+  selected primary `x2_psd` and `primary_detrend`, plus the supplied PSD and
+  both frequency grids.
 - `analysis_metadata.json`: source provenance, versions, selection, units,
-  Welch settings and availability of quality flags.
+  shared Welch settings, both comparison methods, the primary detrending
+  choice and availability of quality flags.
 - `source_stacking.png`: original source 0, source 1, source 2 and NOISE on the
   left, with the four cumulative X2 stacks on the right. Time is in seconds and
   each panel has its own vertical scale.
