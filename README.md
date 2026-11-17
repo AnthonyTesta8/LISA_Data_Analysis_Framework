@@ -163,3 +163,8 @@ free of displayed outputs.
 - **Jean-Baptiste Bayle / LISA DDPC:** [Mojito documentation](https://mojito-e66317.io.esa.int/).
   The [Mojito README](<Mojito Documentation/README.md>) records the installed
   release and links to installation, reading and citation guidance.
+
+## Due diligence
+
+OpenAI Codex (GPT-6) was used to assist with writing the code in this
+project. I stand by the work presented in this project.
