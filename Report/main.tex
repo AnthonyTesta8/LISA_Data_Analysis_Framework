@@ -1,0 +1,574 @@
+\RequirePackage[T1]{fontenc}
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{capt-of}
+\usepackage{textcomp}
+\usepackage{listings}
+\lstset{
+  language={},
+  basicstyle=\ttfamily\footnotesize,
+  columns=fullflexible,
+  breaklines=true,
+  showstringspaces=false,
+  keepspaces=true,
+  aboveskip=4pt,
+  belowskip=4pt
+}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={LISA Instrument Noise Simulation, Bayesian P-Spline PSD Estimation, and Mojito Data Analysis},
+  pdfauthor={Anthony Testa}
+}
+
+\begin{document}
+\raggedbottom
+
+\title{LISA Instrument Noise Simulation, Bayesian P-Spline PSD Estimation, and Mojito Data Analysis}
+
+\author{
+\IEEEauthorblockN{Anthony Testa}
+\IEEEauthorblockA{\textit{Department of Electrical and} \\
+\textit{Computer Engineering}\\
+\textit{Clarkson University}\\
+Potsdam, USA \\
+testaa@clarkson.edu}
+\and
+\IEEEauthorblockN{Mahesh Banavar}
+\IEEEauthorblockA{\textit{Department of Electrical and} \\
+\textit{Computer Engineering}\\
+\textit{Clarkson University}\\
+Potsdam, USA \\
+mbanavar@clarkson.edu}
+\and
+\IEEEauthorblockN{Shane Larson}
+\IEEEauthorblockA{\textit{Physics Department} \\
+\textit{Clarkson University}\\
+Potsdam, USA \\
+sciencejedi@gmail.com}
+}
+
+\maketitle
+
+\begin{abstract}
+The purpose of this project is to provide a documented Python notebook environment for studying simulated Laser Interferometer Space Antenna (LISA) data. Separate tutorials introduce instrument-noise generation, Bayesian penalized spline (P-spline) power spectral density (PSD) estimation, and the Mojito data interface. Combined demonstrations estimate the spectrum of generated noise, add a supplied source signal, and fit a source-only spectrum using a flat reference. Documented settings, intermediate plots, and saved results allow the tools to be used independently or together and provide a starting point for further studies.
+\end{abstract}
+
+\begin{IEEEkeywords}
+LISA, power spectral density, Bayesian inference, P-splines, time-delay interferometry, Mojito.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\label{sec:introduction}
+The Laser Interferometer Space Antenna (LISA) is a mission predicted to launch 2035. It will observe gravitational waves in the low-frequency millihertz band, extending the observations available from ground-based detectors. Its sources will include Galactic white dwarf binaries, massive black hole mergers, compact objects orbiting much more massive black holes, and more. These observations will help us study how black holes form and grow and test general relativity in strong gravitational fields \cite{lisa2017}. LISA uses three spacecraft arranged in a triangular formation, with laser measurements between them used to observe changes caused by gravitational waves. The measurements also contain laser frequency noise, test-mass acceleration noise, optical measurement noise, and other instrument contributions \cite{bayle2023}. Characterizing this noise is necessary to understand which features in the data can be explained by a gravitational wave signal.
+
+The power spectral density (PSD) describes how the power of a signal or noise process is distributed over frequency. It provides a way to compare measured data with expected noise models and identify frequency ranges where additional power is present. A common method of spectral estimation is the Welch method, which divides a time series into shorter segments, applies a window, calculates their periodograms, and averages the results \cite{welch1967}. For short transient signals, nearby off-source data segments without the event can often be used to estimate the noise. LISA presents a different problem because many sources remain in the data for long periods and overlap with other sources. Selecting intervals that contain only noise is difficult, and instrument noise and astrophysical contributions must be considered together \cite{littenberg2023}. Simulated data allow these contributions to be studied separately and when combined, to examine how they affect the estimated spectrum.
+
+The purpose of this project is to create a flexible Python notebook environment that pools together different tools and programs that are being developed for projects and research prior to the mission's launch. These tools were selected for their potential to support future LISA research. Instrument-noise generation provides a controlled way to characterize noise and study its effect on datasets that also contain gravitational-wave signals. P-spline PSD estimation is an accurate technique that scales well with large datasets, and the supplied Mojito datasets which provides simulated LISA source and noise data in separate files, as well as tools for reading, combining, and editing. \cite{mojitoDocumentation}. 
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{images/demo_workflow.pdf}
+\caption{How noise generation, Mojito data, and P-spline estimation are combined in DEMO. Generated $X_2$ noise is first analyzed on its own. A second path adds Mojito SOBHB source 0 to the generated noise at its supplied amplitude and estimates the combined PSD. Both fitting paths use an OMS reference and complete five-day periodograms.}
+\label{fig:demo_workflow}
+\end{figure*}
+
+The project applies existing simulation software and the supplied PSD estimator, with the emphasis on documenting their use and providing examples that can support further studies. The results and settings for these examples are saved locally, so they don't have to be recalculated.
+
+The noise-generation notebooks follow the simulation example released by Bayle \cite{bayle2025noise}. They generate instrument measurements and form second-generation Michelson time-delay interferometry (TDI) channels. TDI combines delayed measurements to suppress laser frequency noise while retaining the gravitational wave response and secondary noise contributions \cite{tinto2023}. The demonstrations focus on the $X_2$ channel with test-mass (TM) acceleration noise and optical metrology system (OMS) noise enabled. TM noise describes residual acceleration of the nominally free-falling test masses, while OMS noise describes fluctuations in the optical measurement. The result can be compared with analytical TM, OMS, and combined noise models.
+
+A theoretical noise model provides an expected spectral shape, but it may not describe every contribution in the observed data. A flexible PSD model can account for these differences without requiring the entire spectrum to be specified in advance. Aimen et al.\ developed a Bayesian penalized spline (P-spline) method that combines a parametric PSD with a B-spline correction to its logarithm \cite{aimen2026}. A hierarchical penalty prior controls unnecessary variation, with the smoothing strength estimated along with the spline coefficients. Knot locations are chosen before sampling and remain fixed during each fit reducing computational time. The method uses a blocked Whittle likelihood to combine periodograms from shorter segments, assuming that the segments share a common PSD and can be treated as independent. Because of these qualities, this method was chosen to be implemented into the framework.
+
+The spline tutorial uses six-month periodograms and an OMS parametric component. A separate demonstration applies the estimator to newly generated noise containing both TM and OMS contributions. Using OMS alone as the reference leaves additional structure for the spline correction to estimate. This provides a controlled example of how the correction responds when the reference does not contain all the simulated noise contributions.
+
+An important aspect of the project was to have documentation and working examples based on the Mojito dataset environment. At the time this report is written, the official public release of the Mojito dataset won't be until 2027. Having early confidence in the use of this will allow experiments and studies to be conducted sooner. The project documents the supplied files, their metadata, sampling grids, units, and shows how to combine compatible inputs. It compares calculated Mojito noise PSDs to its supplied noise estimate model and demonstrates synthetic file creation/editing. The combined demonstration adds the selected stellar-origin black hole binary (SOBHB) signal to generated noise. Since the Mojito dataset used in this project is still being developed, there may be slight differences in the data presented in the project compared to the public release version. To fix this discrepancy, the user would need to download the up to date datasets when it is publicly released.
+
+Another example estimates the source-only spectrum using a flat reference PSD. A simple flat reference model may prove to be less accurate than a more complex noise model but this highlights the flexibility of combining the various sections together in different ways and the possibility of future features to be added.
+
+Figure~\ref{fig:demo_workflow} summarizes how these components are combined in the DEMO. Noise generation provides a controlled $X_2$ record containing TM and OMS noise. The P-spline estimator uses periodograms from this record and an OMS reference to estimate the noise PSD. SOBHB source 0 from Mojito is then added to the generated samples at its supplied amplitude, and the combined PSD is estimated using the same approach. DEMO2 applies the estimator to the source alone using a flat reference. Separately, Section~\ref{sec:mojito_dataset} demonstrates how Mojito combines SOBHB sources 0, 1, and 2 with the supplied NOISE file. That section also compares the Welch PSD of the NOISE file's $X_2$ channel with its supplied noise estimate.
+
+This report is organized as follows. Section~\ref{sec:noise_generation} outlines the instrument-noise generation and TDI processing. Section~\ref{sec:pspline_model} describes the P-spline model, including the blocked Whittle likelihood, spline correction, and penalty prior. Section~IV introduces the Mojito dataset and explains how its files are read and combined. Section~V presents the framework's capabilities and demonstration results. Section~VI summarizes the project and discusses future work, and Section~VII provides information about the data and software used.
+
+\section{Instrument Noise Generation}
+\label{sec:noise_generation}
+Simulated instrument measurements provide a controlled input for studying spectral estimation. LISAInstrument generates these measurements \cite{bayle2023}, and PyTDI forms the second-generation Michelson TDI channels \cite{pytdi,tinto2023}. Comparing the estimated spectrum with the expected noise contributions provides a way to examine the spectral estimation method.
+
+For these examples, TM acceleration noise and inter-spacecraft carrier OMS noise are enabled. TM noise represents residual acceleration of the test masses, while OMS noise represents fluctuations in the optical measurement. Other contributions, including laser frequency, clock, and backlink noise, can be enabled through the simulator settings. Keeping them disabled in the example below allows the TM and OMS contributions to be examined together. Project documentation includes examples of how to enable the additional noise sources.
+
+Analytical models describe the frequency dependence of the TM and OMS noise and their combined TDI response \cite[Eqs.~(18)--(20)]{aimen2026}. For test-mass acceleration noise,
+\begingroup
+\small
+\begin{equation}
+S_{\mathrm{TM}}(f)=a_{\mathrm{TM}}^2
+\left[1+\left(\frac{f_1}{f}\right)^2\right]
+\left[1+\left(\frac{f}{f_2}\right)^4\right]
+\left(\frac{1}{2\pi f c}\right)^2
+\label{eq:noise_tm_psd}
+\end{equation}
+\endgroup
+where $a_{\mathrm{TM}}=2.4\times10^{-15}\,\mathrm{m\,s^{-2}/\sqrt{Hz}}$, $f_1=4\times10^{-4}\,\mathrm{Hz}$, $f_2=8\times10^{-3}\,\mathrm{Hz}$, and $c$ is the speed of light. The amplitude $a_{\mathrm{TM}}$ sets the acceleration-noise level \cite{bayle2023}.
+
+For optical metrology noise,
+\begin{equation}
+S_{\mathrm{OMS}}(f)=a_{\mathrm{OMS}}^2
+\left[1+\left(\frac{f_3}{f}\right)^4\right]
+\left(\frac{2\pi f}{c}\right)^2,
+\label{eq:noise_oms_psd}
+\end{equation}
+with $a_{\mathrm{OMS}}=7.9\times10^{-12}\,\mathrm{m/\sqrt{Hz}}$ and $f_3=2\times10^{-3}\,\mathrm{Hz}$. The TM and OMS noise components are given in units of Hz. 
+
+Including the second-generation Michelson TDI noise transfer functions gives the combined approximate PSD $X$-channel model \cite{nam2023}:
+\begin{equation}
+\begin{split}
+S_X(f)={}&16\sin^2(2\pi fL/c)\sin^2(4\pi fL/c)\\
+&\times\bigl(4S_{\mathrm{OMS}}(f)\\
+&\quad+[3+\cos(4\pi fL/c)]S_{\mathrm{TM}}(f)\bigr),
+\end{split}
+\label{eq:noise_combined_psd}
+\end{equation}
+where $L$ is the equal arm length and $L/c$ is the light travel time. Together, these models approximate the noise spectrum of the simulated $X_2$ channel.
+
+Across the frequency band, TM noise dominates at lower frequencies, while OMS noise becomes more important at higher frequencies. See the Zenodo data release for more details on the data generation \cite{bayle2025noise}.
+
+With constant, equal light travel times of 8.3~s between spacecraft, the simulation represents an equal-arm configuration \cite{bayle2025noise}. Combining the generated carrier frequency fluctuations through delayed measurements produces $X_2$, $Y_2$, and $Z_2$, the second-
+generation Michelson TDI channels. These channels can then be used to calculate periodograms or amplitude spectral densities. An ASD is the square root of a PSD, allowing the generated noise to be compared with the amplitude models used in the simulation.
+
+\subsection{Implementation and Use}
+The complete implementation is available in the \href{https://github.com/AnthonyTesta8/lisa-pspline}{project GitHub repository}. The condensed example is in \path{Noise Tutorial/NTutorial.ipynb}, with numerical routines in \path{Noise Tutorial/noise_helpers.py}. The expanded walkthrough, \path{Noise Generation Showcase/NGS.ipynb}, includes intermediate measurements and diagnostic plots. These examples use the bundled PyTDI 1.3.1 release \cite{pytdi131} and the shared Python environment.
+
+Observation duration and sampling rate are chosen before creating the instrument, with defaults of 30.4375 days and 0.5~Hz. The following pseudocode summarizes the instrument configuration:
+\begin{lstlisting}
+CREATE instrument for chosen duration and cadence
+SET equal-arm light travel time = 8.3 s
+SET TM knee = 0.4 mHz; OMS knee = 2.0 mHz
+DISABLE Doppler shifts and all noise sources
+ENABLE TM noise with ASD = 2.4e-15
+ENABLE carrier OMS noise with ASD = 7.9e-12
+APPLY each amplitude to all six optical assemblies
+\end{lstlisting}
+TM amplitudes are specified in $\mathrm{m\,s^{-2}/\sqrt{Hz}}$, while OMS displacement amplitudes are in $\mathrm{m/\sqrt{Hz}}$. Knee frequencies control where the noise shapes change. Applying the chosen amplitudes to all six optical assemblies enables the same TM and inter-spacecraft carrier OMS contributions throughout the instrument.
+
+Instrument measurements are written to \texttt{data/instrument.h5}. PyTDI then forms the $X_2$, $Y_2$, and $Z_2$ channels and stores them with the time grid and instrument settings in \texttt{data/tdi.h5}. Each noise notebook writes to its own \texttt{data} directory.
+
+After TDI processing, the tutorial compares the generated ASD with the TM, OMS, and combined models, as shown in Fig.~\ref{fig:noise_generation_asd}.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\columnwidth]{images/noise_generation_asd.pdf}
+\caption{Generated $X_2$ ASD from the noise tutorial compared with the TM, OMS, and combined noise models. Adding the independent noise PSDs and taking the square root gives the combined model.}
+\label{fig:noise_generation_asd}
+\end{figure}
+
+These files provide simulated noise inputs for the spline analysis. Increasing the observation duration at a fixed sampling interval produces a longer record and requires more time to generate.
+
+\section{P-Spline Model}
+\label{sec:pspline_model}
+The PSD estimation in this project follows the steps described in Section~II of Aimen et al.\ \cite{aimen2026}. Their supplied code implementation is used in the notebooks. The equations below follow the same notation.
+
+\subsection{Periodogram and Spectral Density}
+The first step is to divide a uniformly sampled time series into $J$ complete, nonoverlapping segments. Each segment contains $N$ samples separated by $\Delta_t$ seconds, giving a sampling frequency $f_s=1/\Delta_t$ and segment duration $T=N\Delta_t$. Subtracting each segment's mean gives $Z_t^j$, where $j=1,\ldots,J$ identifies the segment and $t=0,\ldots,N-1$ identifies a sample within it.
+
+The periodogram of each mean-centered segment is written as
+\begin{equation}
+I_j(f_l)=\frac{1}{N\Delta_f}
+\left|\sum_{t=0}^{N-1}Z_t^j e^{-i2\pi f_l t}\right|^2,
+\label{eq:ps_periodogram}
+\end{equation}
+where the Fourier frequencies are $f_l=l/(N\Delta_t)$, for $l=0,\ldots,v$, where $v=N/2-1$ for even $N$ and $v=(N-1)/2$ for odd $N$. The frequency spacing is $\Delta_f=1/(N\Delta_t)$, and the Nyquist frequency is $f_{\mathrm{Ny}}=1/(2\Delta_t)$.
+
+Taking the squared magnitude of the Fourier transform gives the power at each Fourier frequency. Longer segments give closer frequency spacing, while shorter segments provide more blocks for a fixed observation time.
+
+The continuous two-sided spectral density for segment $j$ can be expressed in terms of its autocovariance:
+\begin{equation}
+S_j(f_l)=\frac{1}{2f_{\mathrm{Ny}}}
+\sum_{q=-\infty}^{\infty}\Gamma_j(q\Delta_t)
+\exp(-2\pi i f_l q\Delta_t),
+\label{eq:ps_autocovariance}
+\end{equation}
+where $\Gamma_j(h)$ is the autocovariance at lag $h$, so $\Gamma_j(q\Delta_t)$ describes the covariance between samples separated by $q$ sampling intervals. The spectrum describes the expected frequency structure against which the periodograms are compared.
+
+\subsection{Blocked Whittle Likelihood}
+The Whittle likelihood compares the periodograms with a proposed PSD in the frequency domain \cite{whittle1957}. The approximation treats interior Fourier-frequency contributions as independent. Assuming that the segments also share the same PSD, $S_j(f_l)=S(f_l)$, gives
+\begin{equation}
+\begin{aligned}
+L(\mathbf{Z}\mid S)
+&\propto\prod_{j=1}^{J}\prod_{l=1}^{v}
+\frac{1}{S(f_l)}e^{-I_j(f_l)/S(f_l)}\\
+&\propto\exp\!\left\{-J\sum_{l=1}^{v}
+\left[\log(S(f_l))+\frac{\bar I(f_l)}{S(f_l)}\right]\right\},
+\end{aligned}
+\label{eq:ps_whittle}
+\end{equation}
+The average periodogram is:
+\begin{equation}
+\bar I(f_l)=\frac{1}{J}\sum_{j=1}^{J}I_j(f_l).
+\label{eq:ps_average}
+\end{equation}
+
+The average summarizes the spectral information, while $J$ retains the number of segments contributing to it. Passing only the average as one segment would lose this information. The notebooks therefore supply a matrix with one periodogram per row, and the estimator calculates both the average and the segment count internally.
+
+The two terms in \eqref{eq:ps_whittle} balance the proposed PSD against the observed power. A PSD that is too small produces a large periodogram-to-PSD ratio, while an unnecessarily large PSD increases the logarithmic term. This prevents the likelihood from being improved simply by increasing the PSD everywhere.
+
+\subsection{Parametric Model and B-Spline Correction}
+The parametric component $S_{\mathrm{par}}(f)$ supplies a positive reference spectrum. The full model can be written as
+\begin{align}
+S(f_l)
+&=S_{\mathrm{npar}}(f_l)^{1/2}S_{\mathrm{par}}(f_l)^{1/2}
+\label{eq:ps_geometric}\\
+&=\left(\frac{S_{\mathrm{npar}}(f_l)}
+{S_{\mathrm{par}}(f_l)}\right)^{1/2}S_{\mathrm{par}}(f_l)
+\label{eq:ps_ratio}\\
+&=c(f_l)S_{\mathrm{par}}(f_l).
+\label{eq:ps_corrected}
+\end{align}
+Here $S_{\mathrm{npar}}(f)$ is the nonparametric component, and $c(f)$ is the correction. In the implementation, the correction is estimated directly while the reference remains fixed during each fit.
+
+A correction greater than one raises the PSD above the reference, while a correction between zero and one lowers it. The spline can therefore account for both missing power and a reference that overestimates the observed spectrum.
+
+The logarithm of the correction is represented by B-spline basis functions:
+\begin{equation}
+\log(c(f_l))=\sum_{k=1}^{K}\lambda_k b_{k,r}(f_l;\boldsymbol{\xi}),
+\label{eq:ps_log_correction}
+\end{equation}
+where the coefficient $\lambda_k$ determines the contribution from basis function $k$, $r$ is the polynomial degree, and $\boldsymbol{\xi}$ contains the knot locations. B-splines are piecewise polynomials joined at these knots. Each basis function is nonzero over a limited interval, allowing its coefficient to change the correction locally. The project uses cubic splines, with $r=3$. $N_\xi$ counts the distinct knots including the two endpoints, the number of coefficients is $K=N_\xi+r-1$.
+
+Combining \eqref{eq:ps_corrected} and \eqref{eq:ps_log_correction} shows that the correction is the exponential of the spline expansion. A positive reference multiplied by this correction remains positive, so the coefficients can take any real value. Although the supplied basis functions are normalized to integrate to one, neither the PSD nor its correction is a probability density. They do not require a unit integral and the coefficients do not have to sum to one. When every coefficient is zero, $c(f)=1$ and the model equals the reference PSD.
+
+The noise examples use knots equally spaced in logarithmic frequency. This places more knots per unit frequency at the low-frequency end of the band which produces denser coverage at low frequencies. This is where LISA
+sensitivity is highest and spectral features such as $1/f$ acceleration noise, Galactic confusion noise, and instrumental artefacts are most prominent \cite{aimen2026}.
+
+The source-only example uses the alternative quantile-based placement \cite{maturana2021}. Both approaches choose the knots before sampling and keep them fixed throughout the fit.
+
+  \subsection{P-Spline}
+A flexible basis can follow spectral structure, but it can also follow random periodogram fluctuations. The P-spline method limits this behavior through a prior on the coefficient vector $\boldsymbol{\lambda}=(\lambda_1,\ldots,\lambda_K)^{\mathsf T}$. The hierarchy is
+\begin{align}
+\boldsymbol{\lambda}\mid\phi
+&\sim\mathcal{N}_K\!\left(\boldsymbol{0},(\phi P)^{-1}\right),
+\label{eq:ps_lambda_prior}\\
+\phi\mid\delta
+&\sim\operatorname{Gamma}(\alpha_\phi,\delta\beta_\phi),
+\label{eq:ps_phi_prior}\\
+\delta
+&\sim\operatorname{Gamma}(\alpha_\delta,\beta_\delta).
+\label{eq:ps_delta_prior}
+\end{align}
+The Gamma distributions use shape and rate as their two arguments. The matrix $P$ sets the coefficient penalty, $\phi$ controls its strength, and $\delta$ controls the prior rate for $\phi$. Estimating these parameters allows the amount of smoothing to change with the data.
+
+For unevenly spaced knots, the derivative-based penalty is constructed as follows \cite{wood2017}:
+\begin{equation}
+\begin{split}
+P_{kl}={}&\int_{f_{\min}}^{f_{\max}}
+b'_{k,r}(f;\boldsymbol{\xi})b'_{l,r}(f;\boldsymbol{\xi})\,df,\\
+&k,l=1,\ldots,K.
+\end{split}
+\label{eq:ps_penalty}
+\end{equation}
+Prime denotes differentiation with respect to frequency.
+
+The Gaussian prior contributes $\phi\boldsymbol{\lambda}^{\mathsf T}P\boldsymbol{\lambda}/2$ to the negative log prior. A larger $\phi$ penalizes coefficient variation more strongly, while a smaller value permits more flexibility. The current implementation uses $\alpha_\phi=\beta_\phi=1$ and $\alpha_\delta=\beta_\delta=10^{-4}$.
+
+\subsection{Posterior Sampling and PSD Estimate}
+The likelihood measures agreement with the data, while the prior controls the flexibility of the correction. With $\boldsymbol{\theta}=(\boldsymbol{\lambda}^{\mathsf T},\phi,\delta)^{\mathsf T}$, the posterior is written as:
+\begin{equation}
+\begin{split}
+p(\boldsymbol{\theta}\mid\mathbf{Z})
+={}&L(\mathbf{Z}\mid S)\times p(\boldsymbol{\lambda}\mid\phi,\delta)\\
+&\times p(\phi\mid\delta)\times p(\delta),
+\end{split}
+\label{eq:ps_posterior}
+\end{equation}
+The coefficient prior depends on $\phi$, as specified in \eqref{eq:ps_lambda_prior}.
+
+The posterior is explored using Markov chain Monte Carlo (MCMC). The smoothing parameters have Gamma full conditional distributions,
+\begin{equation}
+\begin{split}
+\phi\mid\mathbf{Z},\boldsymbol{\lambda},\delta
+\sim\operatorname{Gamma}\!\Bigg(
+\frac{K}{2}+\alpha_\phi,\\
+\frac{1}{2}\boldsymbol{\lambda}^{\mathsf T}P\boldsymbol{\lambda}
++\delta\beta_\phi\Bigg),
+\end{split}
+\label{eq:ps_phi_conditional}
+\end{equation}
+and
+\begin{equation}
+\delta\mid\mathbf{Z},\phi\sim\operatorname{Gamma}
+(\alpha_\phi+\alpha_\delta,\beta_\phi\phi+\beta_\delta),
+\label{eq:ps_delta_conditional}
+\end{equation}
+These allow $\phi$ and $\delta$ to be drawn directly using Gibbs updates.
+
+The current notebooks use component-wise Metropolis--Hastings updates for the spline coefficients within this sampling loop. Each proposed coefficient change is accepted or rejected using the ratio of posterior densities. Repeating the coefficient and smoothing-parameter updates produces draws of the log PSD through \eqref{eq:ps_corrected} and \eqref{eq:ps_log_correction}.
+
+The retained posterior draws are used to calculate a median curve and a nominal 90\% posterior uncertainty band on the logarithmic scale. These values are then exponentiated to obtain the PSD estimate and its band. This completes the process of using periodograms, a reference spectrum and splines to estimate the PSD while controlling unnecessary variation. The following subsection outlines how these inputs and sampling settings are supplied to the estimator.
+
+\subsection{P-Spline Implementation and Use}
+\label{sec:pspline_use}
+The complete example is available in \path{Spline Tutorial/Spline_T.ipynb} in the \href{https://github.com/AnthonyTesta8/lisa-pspline}{project GitHub repository}. The estimator itself is implemented in \path{Spline Tutorial/Software/npc/npcor/mcmc.py}. The tutorial prepares the inputs, selects the sampling settings, and displays the fitted spectrum; the DEMO notebooks apply the same estimator to different inputs.
+
+Inputs consist of a frequency grid, a periodogram matrix, and a positive reference PSD evaluated on that grid. Each matrix row contains one segment's periodogram. The tutorial loads the released six-month periodograms and squares the OMS ASD to obtain the reference PSD. These downloaded periodograms are already PSD estimates and do not need to be squared or windowed again.
+
+The following pseudocode summarizes the sampler call:
+\begin{lstlisting}
+INPUT frequencies, periodogram blocks, reference PSD
+SET random seed = 498
+SET iterations = 1500; burn-in = 1000
+SET thinning = 10
+SET cubic splines with 10 logarithmically spaced knots
+RUN blocked MCMC using all periodogram rows
+RETURN posterior draws of log PSD
+\end{lstlisting}
+Burn-in removes the initial iterations, while thinning sets the spacing between retained draws. These tutorial settings retain 50 draws. The seed makes sampling repeatable for the same inputs and settings. Knot count, placement, and spline degree can be changed to examine their effect on the fit. Keeping all periodogram rows allows the blocked likelihood to retain the segment count; the matrix should not be averaged beforehand.
+
+The estimator returns natural-log PSD draws. A median curve and nominal 90\% band are calculated on this scale and exponentiated for plotting. Figure~\ref{fig:pspline_tutorial_result} compares these summaries with one downloaded periodogram and the OMS reference.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\columnwidth]{images/pspline_tutorial_result.pdf}
+\caption{P-spline result for the six-month $X_2$ noise data. The gray curve is the downloaded periodogram, the solid blue curve is the posterior median, the shaded region is the nominal 90\% band, and the dotted curve is the OMS reference PSD.}
+\label{fig:pspline_tutorial_result}
+\end{figure}
+
+Using the combined TM and OMS PSD as the reference provides another choice for comparison. To study a different dataset, replace the frequency grid, periodogram matrix, and matching reference spectrum, then repeat the fit and summary steps. This keeps the estimation process the same while changing the spectrum being studied.
+
+\section{Mojito Dataset}
+\label{sec:mojito_dataset}
+Mojito provides simulated LISA verification data and a Python interface for reading and working with them. Developed by Jean-Baptiste Bayle and the LISA Distributed Data Processing Center (DDPC), it stores the data in HDF5 files called bricks \cite{mojitoDocumentation}. Separate bricks contain selected source signals or noise, allowing these contributions to be studied individually or combined. Because the public release of this dataset won't be until 2027, providing early functioning examples with detailed instructions will allow research and experiments to be started sooner.
+
+The supplied dataset includes Galactic binaries, verification binaries, massive black hole binaries, stellar-origin black hole binaries, and extreme mass-ratio inspirals, along with spectral noise. The project uses an existing local copy of this early dataset and is located in the same directory as the project. Download examples are also included in the tutorial for users with access credentials. The examples below follow the installed Mojito 0.5.0 interface \cite{mojito050}. There are many other features that are available but what is shown in the tutorial are the more common actions that a user will perform.
+
+The complete implementation for this section is in \path{Mojito Documentation/Mojito Tutorial.ipynb} in the \href{https://github.com/AnthonyTesta8/lisa-pspline}{project GitHub repository}. Each pseudocode block below summarizes the main operation of its subsection.
+
+\subsection{Files, Settings, and Downloads}
+Level-1 (L1) bricks contain processed TDI data and supporting information about the simulation. The supplied files include the $X_2$, $Y_2$, and $Z_2$ channels, the corresponding $A_2$, $E_2$, and $T_2$ combinations, and six intermediate single-link $\eta$ channels. The $A_2$, $E_2$, and $T_2$ channels are linear combinations of $X_2$, $Y_2$, and $Z_2$ chosen to give approximately uncorrelated noise when the arm lengths and noise levels are symmetric \cite{pytdi131}. Light travel times, spacecraft orbits, supplied noise estimates, and file metadata describe the conditions used to produce these measurements.
+
+The settings select a local input file, an elapsed start and duration, and the parameters used for spectral estimation:
+\begin{lstlisting}
+LOCATE the selected local NOISE brick
+CHOOSE elapsed start and selection duration
+SET Welch segment length and overlap
+SELECT window and primary detrending method
+SET local directories for saved results
+\end{lstlisting}
+The default selection is one day at the supplied individual bricks' 2.5-second cadence. The complete datasets contain approximately two years of data, so selecting an interval keeps the examples manageable. Sample counts and time coordinates are obtained from the file metadata rather than from the filename.
+
+The project reads existing local Mojito files. Optional download examples in the notebook show how to request a brick, obtain a source catalog, and read a source's parameters. They remain commented because the project uses the supplied local files. Downloads require a personal Nextcloud username and access token, supplied interactively or through the \texttt{MOJITO\_USERNAME} and \texttt{MOJITO\_TOKEN} environment variables. The downloader returns the local path to the requested file. When a public release is available, these examples can be used after checking that the download interface remains compatible \cite{mojitoDocumentation}.
+
+\subsection{Reading the Data}
+Opening a brick provides access to its metadata and sampling information. These are used to convert a requested interval into matching slices of the channels and their time grid:
+\begin{lstlisting}
+OPEN the NOISE brick for reading
+READ metadata, TDI sampling, and laser frequency
+CONVERT elapsed start and duration to sample indices
+READ selected XYZ samples and matching elapsed times
+READ Doppler channels and inspect available flags
+CLOSE the brick after loading the selected arrays
+\end{lstlisting}
+The sampling fields \texttt{t0}, \texttt{dt}, and \texttt{size} give the grid's start time, interval between samples, and sample count. Times are expressed in seconds relative to the LISA epoch. Pipeline and simulation metadata identify how the file was produced, while the laser frequency is used when converting the observables. The \texttt{is\_complete} property reports whether all fields expected by the reader are present. The supplied NOISE brick lacks quality flags and therefore reports incomplete, although its TDI and other data can still be read.
+
+Quality flags mark usable samples with $0$ and samples to exclude, such as data gaps, with $1$. Missing flags do not establish that the samples are free of data-quality issues.
+
+In Mojito 0.5.0, native TDI samples are frequency fluctuations expressed in Hz. The Doppler representations divide the channels by the file's laser frequency, giving dimensionless observables. Keeping these representations distinct allows supplied data to be compared with generated noise using consistent units.
+
+The selected XYZ array has one row per sample and three columns in $X_2$, $Y_2$, $Z_2$ order. Elapsed times are measured from the file's TDI-grid start, so a selection beginning later retains its elapsed offset. Loading the selected arrays while the file is open makes them available after it is closed. Figure~\ref{fig:mojito_noise_tdi} shows the selected native channels. The plot displays every twentieth sample, while the saved arrays and PSD calculation retain every selected sample.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\columnwidth]{images/mojito_noise_tdi.pdf}
+\caption{One day of the supplied NOISE brick's native $X_2$, $Y_2$, and $Z_2$ samples. Time is measured in seconds from the TDI-grid start. Every twentieth sample is displayed; channel offsets and the individual panel scales are retained.}
+\label{fig:mojito_noise_tdi}
+\end{figure}
+
+\subsection{Geometry and Supplied Noise Estimates}
+Light travel times describe how long a laser beam takes to propagate along each directed link between spacecraft. Three spacecraft give six links because light travels in both directions between each pair. Their ordering in the reader is 12, 23, 31, 13, 32, and 21. Spacecraft positions and velocities describe the constellation in the Barycentric Celestial Reference System (BCRS), with the Solar System's centre of mass as its origin. Light travel times are in seconds, positions in metres, and velocities in metres per second.
+
+Each group has its own time grid. Short geometry previews can be inspected without loading the complete arrays. Supplied noise estimates are selected using the absolute start time of the chosen TDI interval:
+\begin{lstlisting}
+OPEN the selected brick
+READ short light-time and orbit previews
+READ each preview's own time grid
+FIND the selected TDI interval's absolute start
+SELECT the nearest supplied noise-estimate time
+READ its frequency grid and XYZ covariance matrix
+EXTRACT the real X2 diagonal as the supplied PSD
+\end{lstlisting}
+Supplied noise estimates describe the XYZ spectra through a complex $3\times3$ covariance matrix at each noise-estimate time and frequency. Diagonal entries give individual channel PSDs, while off-diagonal entries give cross-spectra between channels. The $X_2$ PSD is the $[0,0]$ entry. These covariance spectra are already in $\mathrm{Hz}^2/\mathrm{Hz}$ in the installed release.
+
+\subsection{PSD Calculation}
+A Welch PSD is calculated from the selected native $X_2$ samples and compared with the supplied noise estimate:
+\begin{lstlisting}
+INPUT selected X2 samples and sampling frequency
+SET window, segment length, and overlap
+REMOVE a fitted linear trend from each segment
+COMPUTE and average windowed density periodograms
+COMPARE with supplied X2 PSD on its own grid
+SAVE spectra, frequency grids, and settings
+\end{lstlisting}
+The sampling frequency comes from the file, and density normalization gives units of $\mathrm{Hz}^2/\mathrm{Hz}$. A Kaiser window with $\beta=5$ and 50\% overlap are used here. Detrending is set to \texttt{linear} for this calculation \cite{scipyDetrend}. Longer segments give closer frequency spacing, while the selected duration controls how many segments are available for averaging.
+
+When quality flags are supplied, they can be inspected before choosing the interval. Missing flags in this NOISE brick do not establish the quality of its samples. Removing individual flagged samples and keeping the original sampling frequency would break the uniform time grid.
+
+Figure~\ref{fig:mojito_noise_psd} compares the calculated PSD with the supplied $X_2$ estimate. This example demonstrates the comparison; the selected interval, segment length, and detrending can be changed to examine their effect on the spectrum.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.8\columnwidth]{images/mojito_noise_psd.pdf}
+\caption{Welch PSD of the one-day NOISE $X_2$ selection with linear detrending (orange), compared with the supplied $X_2$ noise estimate (blue). Both spectra use native-frequency PSD units and their own frequency grids.}
+\label{fig:mojito_noise_psd}
+\end{figure}
+
+The tutorial saves the selected channels and their sampling information in \texttt{noise\_selection.npz}, and the calculated and supplied spectra with their frequency grids in \texttt{noise\_x2\_psd.npz}. The accompanying \texttt{analysis\_metadata.json} records the original filename, pipeline and package versions, selection indices, Welch settings, units, and flag availability. All outputs are stored under \texttt{data/results/} and can be reopened without reading the complete delivery again. They are analysis subsets; the supplied files retain their original supporting data.
+
+\subsection{Adding Sources and Noise}
+The next example adds three individual SOBHB sources and then the NOISE brick. The input order gives four cumulative stages: source 0; sources 0 and 1; all three sources; and all three sources plus noise.
+
+
+\begin{lstlisting}
+OPEN sources 0, 1, 2 and NOISE in that order
+CHECK compatible sampling grids and metadata
+READ selected original X2 samples
+FOR each successive input
+  ADD its samples to the running X2 sum
+  STORE the cumulative sum
+SAVE original inputs, sums, and the time grid
+\end{lstlisting}
+Mojito adds aligned samples without amplitude rescaling. Noise enters once, at the final stage. The selected original inputs and cumulative sums are arranged as rows, giving two arrays with shape $(4,N)$, where $N$ is the selected sample count.
+
+Compatible inputs must share the TDI sampling grid, laser frequency, and simulation-version metadata. The example checks the TDI and geometry grids; its quick geometry checks compare sampling metadata rather than every geometry value. Laser frequencies and simulation versions are also checked. A full consistency check additionally compares the shared ancillary data. The tutorial reports flag availability for each input.
+
+Figure~\ref{fig:mojito_source_stacking} displays the first hour of the selected interval. Original inputs appear on the left and cumulative sums on the right. The complete selected arrays, labels, and time grid are saved in \texttt{source\_stacking.npz}, with input filenames and selection details in \texttt{source\_stacking\_metadata.json}.
+
+\subsection{Creating and Modifying Files}
+The final tutorial example introduces writing data. It creates a small synthetic XYZ file, assigns its metadata and time grid, writes four samples, and then reopens it to change selected values:
+\begin{lstlisting}
+DEFINE four synthetic XYZ samples and a time grid
+CREATE a local XYZ file with metadata and units
+WRITE the time grid and sample values
+REOPEN the file for reading and writing
+CHANGE the pipeline name
+SET the first two X2 samples to zero
+REOPEN read-only and verify the saved values
+\end{lstlisting}
+The original $X_2$ values are $[1,2,3,4]\times10^{-8}\,\mathrm{Hz}$ at times $[0,2.5,5,7.5]\,\mathrm{s}$. After modification, the saved $X_2$ values are $[0,0,3,4]\times10^{-8}\,\mathrm{Hz}$ on the same grid. Reopening the file verifies both the updated samples and pipeline metadata.
+
+Using \texttt{r} opens an existing file for reading, \texttt{w-} creates one only when the path is unused, and \texttt{a} opens a file for editing or creates it if needed. The example uses \texttt{w} to create or replace its local teaching file and \texttt{r+} to modify it. This file contains XYZ samples and their metadata rather than all fields required for a complete L1 brick. Together, the examples show how to inspect supplied data, prepare selected intervals, combine compatible contributions, and write local outputs for further analysis.
+
+\section{Capabilities and Results}
+\label{sec:capabilities_results}
+The framework allows the noise generation, spectral estimation, and Mojito tools to be used separately or combined. To run the demonstrations, open \texttt{DEMO.ipynb} or \texttt{DEMO2.ipynb} from the \texttt{Tests} folder then select the shared \texttt{Python (Framework Project)} kernel. Check the notebook settings and set the local SOBHB file path, then run the cells from top to bottom. DEMO first generates and fits the noise before adding the source and fitting their sum. DEMO2 can be run independently and fits the source alone using a flat reference.
+
+The DEMO notebooks connect these operations through worked examples. They also save input spectra, fitted summaries, and settings so the figures can be examined again without repeating every calculation.
+
+\subsection{DEMO: Generated Instrument Noise}
+\texttt{DEMO.ipynb} starts by generating instrument noise and estimating its PSD. It then adds a selected Mojito source to the generated $X_2$ record and repeats the spectral analysis. Figure~\ref{fig:demo_workflow} shows these two paths.
+
+
+
+For this example, the observation lasts 30.4 days at a sampling frequency of 0.4~Hz. TM acceleration noise and inter-spacecraft carrier OMS noise are enabled, with the amplitudes introduced in Section~\ref{sec:noise_generation}. Other noise sources and Dopplers are disabled. LISAInstrument produces the measurements, and PyTDI forms $X_2$, $Y_2$, and $Z_2$. The following analysis uses $X_2$.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{images/demo_noise_models.pdf}
+\caption{One five-day $X_2$ periodogram from DEMO's generated TM and OMS noise, compared with the noise models. The combined curve is the sum of the independent TM and OMS PSDs.}
+\label{fig:demo_noise_models}
+\end{figure}
+
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\linewidth,height=4.8in,keepaspectratio]{images/mojito_source_stacking.pdf}
+\caption{Original SOBHB sources 0, 1, and 2 and the NOISE input (left), compared with their cumulative $X_2$ sums (right). The first hour of the selected interval is shown with every sample retained. Each panel uses its own vertical scale; the signals are added in native Hz units without amplitude rescaling.}
+\label{fig:mojito_source_stacking}
+\end{figure*}
+
+The simulated data is divided into complete five-day blocks for spectral estimation. Each block is centered and windowed using a Kaiser window with $\beta=5$. Six complete periodograms are retained, while the remaining partial block is removed. Figure~\ref{fig:demo_noise_models} compares one of these periodograms with the TM, OMS, and combined PSD models.
+
+For the spline fit, OMS alone supplies the reference PSD. This was done to emulate conditions where the true PSD may differ from pre-flight expectations due to environmental or instrumental effects \cite{aimen2026}. The fit covers $10^{-4}$--$10^{-2}$~Hz and is configured with cubic splines, 15 logarithmically placed knots, 15,000 MCMC iterations, 1,000 burn-in iterations, and thinning by two \cite{aimen2026}. This configuration retains 7,000 draws.
+
+Figure~\ref{fig:demo_noise_pspline} shows the saved posterior median, nominal 90\% band, OMS reference, and approximate combined TM+OMS comparison model. The median follows the broad combined shape. Differences and uncertainty are more that what can be found in \cite{aimen2026}. This is primarely due to the reduce sample size from 6 months to in this case 1 month for faster run times when generating data. The reduce time duration produces wider uncertanty bands.
+
+The lower panel compares the log-PSD interval bounds with the logarithm of the approximate combined model using
+\begin{equation}
+e_{\log}(f)=
+\frac{q(f)-\log(S_X(f))}
+{|\log(S_X(f))|},
+\label{eq:demo_log_error}
+\end{equation}
+where $q(f)$ is either the lower or upper boundary of the nominal 90\% log-PSD band, and $S_X(f)$ is the approximate combined TM+OMS comparison model.
+
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\columnwidth]{images/demo_noise_pspline.pdf}
+\caption{P-spline result for the generated $X_2$ noise. The upper panel shows one block periodogram, the posterior median and nominal 90\% band, the OMS reference, and the approximate continuous TM+OMS model. The lower panel shows the relative error of the CI of log PSD against $\log(S_X)$, as defined in \eqref{eq:demo_log_error}.}
+\label{fig:demo_noise_pspline}
+\end{figure}
+
+\subsection{DEMO: Adding a Mojito Source}
+The next part of DEMO reads SOBHB source 0 and plots its full record before selecting the first 30.4375 days. The slice contains the same number of samples as the generated noise. Cadence and laser-frequency checks keep the two native-Hz inputs compatible.
+
+Figure~\ref{fig:demo_source_inputs} shows the selected source and its Welch PSD. The time-series display uses every tenth sample, while the spectral calculations retain the original cadence. Five-day Welch segments with 50\% overlap provide a source-only comparison. Its strongest peak is near 0.0153~Hz.
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\columnwidth]{images/demo_source_inputs.pdf}
+\caption{The selected 30.4375-day SOBHB source-0 $X_2$ record and its Welch PSD. Every tenth time-series sample is displayed. The Welch calculation uses the full-cadence source slice with five-day Kaiser-windowed segments and 50\% overlap.}
+\label{fig:demo_source_inputs}
+\end{figure}
+
+Mojito's \texttt{LazySumDataset} adds the source slice to the generated $X_2$ samples without changing either amplitude. New periodograms are calculated from this combined record using the same trimming, window, and five-day block settings.
+
+Figure~\ref{fig:demo_source_noise_pspline} shows the resulting median and nominal band. The source is weak relative to the simulated noise at its supplied amplitude, and a prominent isolated peak is not visible in the combined estimate. The example demonstrates how a known source can be added and its total spectrum analyzed, while retaining the separate input arrays for comparison.
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\columnwidth]{images/demo_source_noise_pspline.pdf}
+\caption{P-spline fit to SOBHB source 0 added to the generated noise. The gray curve is one combined-data periodogram, and the remaining curves show the posterior median, nominal 90\% band, and OMS reference. The source is added at its supplied amplitude.}
+\label{fig:demo_source_noise_pspline}
+\end{figure}
+
+\subsection{DEMO2: A Source Spectrum with a Flat Reference}
+\texttt{DEMO2.ipynb} uses the same source slice. It reads the source directly and can be run independently of the instrument simulation. This example examines how the estimator behaves when the reference supplies only a constant level rather than a frequency-dependent instrument-noise shape.
+
+The flat reference is the mean of the entries in the six input periodograms over the fitted band. This was approximately $1.60\times10^{-15}\,\mathrm{Hz}^2/\mathrm{Hz}$. Twenty quintile based knot  allocations were used, concentrating more knots near the strong spectral feature. Cubic splines are retained. The sampler uses 20,000 iterations, 1,000 burn-in iterations, and thinning by ten, leaving 1,900 draws. The fitted band is between $10^{-4}$--$0.02$~Hz.
+
+Figure~\ref{fig:demo2_source_pspline} compares the Welch PSD source, flat reference, and fitted median with its nominal 90\% band. The median develops a pronounced peak in the source's frequency region. The fitted maximum does overshoot the Welch maximum, but larger time slices and a better fitted parametric component will reduce this error.
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\columnwidth]{images/demo2_source_pspline.pdf}
+\caption{DEMO2 source-only spectrum fitted with a flat reference over the full fitted band. The Welch PSD and spline median retain their own frequency grids. The nominal 90\% band summarizes the saved posterior draws.}
+\label{fig:demo2_source_pspline}
+\end{figure}
+
+Together, the demonstrations provide working examples for generating noise, estimating its PSD, adding a supplied source, and applying different reference models to the source alone. They show how the framework's parts can be combined and how intermediate arrays and saved summaries support further comparisons.
+
+
+\section{Conclusion}
+\label{sec:conclusion}
+This project created a Python notebook environment that connects LISA instrument-noise generation, P-spline PSD estimation, and the Mojito data interface. Separate tutorials explain how each part is used, while the demonstration notebooks show how the tools can be combined. Users can change the simulation and analysis settings, inspect intermediate results, and save the selected data and fitted summaries for later use.
+
+Noise generation provides simulated instrument measurements that are combined through TDI and compared with the TM, OMS, and combined noise models. The P-spline tutorial shows how a reference PSD and a spline correction are used to estimate the spectrum from periodograms. This method has proven to be accurate and have fast computation times as data increases \cite{aimen2026}. Mojito examples demonstrate how to inspect supplied files, select intervals, combine compatible inputs, and create or modify local data. The DEMO brings these tools together by fitting generated noise, adding a supplied source, and fitting their combined spectrum. With OMS alone as the reference, the noise fit follows the broad combined TM and OMS shape. DEMO2 applies the estimator to the source alone using a flat reference, producing a spectral peak matches the overall shape of the baseline estimate.
+
+Further work can compare observation lengths, reference models, knot settings, and sampling choices. Repeated noise realizations and checks on sampler convergence would help assess the estimation performance beyond the examples shown in the project. Additional noise contributions and multiple sources can also be studied using the existing tools. As Mojito data and software are updated, their units, sampling information, and interfaces should be checked before repeating the analysis. Practicable working examples of the creation of $A_2$, $E_2$, and $T_2$ can be added using PyTDI. Foreground analysis features can be added to further research on a complex spectrum. As the project matures, the development of a user interface for the project can make user interactions easier. The documented examples provide a starting point for extending the framework to future LISA studies.
+
+\section{Data and Software}
+\label{sec:data_software}
+The project notebooks, supporting functions, setup instructions, and reference figures are maintained in the GitHub repository at \url{https://github.com/AnthonyTesta8/LISA_Data_Analysis_Framework.git}.
+
+Noise generation follows Bayle's released simulation example \cite{bayle2025noise}. The P-spline analysis uses the supplied NPC implementation of the method described by Aimen et al.\ \cite{aimen2026}, and the six-month periodograms used in the spline tutorial are obtained from their Zenodo data release \cite{aimen2025data}. The Mojito examples use locally supplied NOISE and SOBHB files with version 0.5.0 of the reader \cite{mojito050,mojitoDocumentation}. These files must be supplied separately or obtained through the dataset's download access process.
+
+Generated measurements, downloaded datasets, fitted results, and the Python environment are stored locally and excluded from the repository. Small reference figures are included with the code. Each notebook saves its selected arrays, analysis settings, and fitted summaries where applicable, allowing local results to be examined and replotted without repeating the full calculation.
+
+\FloatBarrier
+
+
+
+
+
+
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
